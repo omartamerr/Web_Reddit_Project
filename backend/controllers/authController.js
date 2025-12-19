@@ -67,6 +67,40 @@ const loginUser = async (req, res) => {
   }
 };
 
+// ... existing registerUser and loginUser ...
+
+// @desc    Get user profile (Public)
+const getUserProfile = async (req, res) => {
+  try {
+    const user = await User.findOne({ username: req.params.username }).select('-password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Update my profile (Private)
+const updateUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (user) {
+      user.bio = req.body.bio || user.bio;
+      user.profilePicture = req.body.profilePicture || user.profilePicture;
+      const updatedUser = await user.save();
+      
+      res.status(200).json({
+        ...updatedUser._doc,
+        token: req.headers.authorization.split(' ')[1] // Keep same token
+      });
+    } else {
+      res.status(404).json({ message: 'User not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -77,4 +111,6 @@ const generateToken = (id) => {
 module.exports = {
   registerUser,
   loginUser,
+  getUserProfile,   // <--- Added
+  updateUserProfile // <--- Added
 };
