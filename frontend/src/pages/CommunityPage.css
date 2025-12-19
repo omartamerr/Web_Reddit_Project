@@ -1,0 +1,43 @@
+.community-page {
+  width: 100%;
+  background-color: var(--reddit-white);
+  padding-top: 0;
+}
+
+.community-header-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.community-content-wrapper {
+  width: 100%;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0;
+}
+
+.community-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+  width: 100%;
+  padding-top: 0;
+  padding-right: 24px;
+}
+
+.posts-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.error-message {
+  padding: 40px;
+  text-align: center;
+  color: var(--reddit-text-secondary);
+  font-size: 16px;
+}
+

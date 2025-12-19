@@ -1,15 +1,31 @@
 import { Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
+import PopularPage from './pages/PopularPage';
+import ExplorePage from './pages/ExplorePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import CommunityPage from './pages/CommunityPage';
+import CreateCommunityPage from './pages/CreateCommunityPage';
+import CreatePostPage from './pages/CreatePostPage';
+import PostPage from './pages/PostPage';
+import ProfilePage from './pages/ProfilePage';
+import './App.css';
 
 function App() {
   return (
     <div className="app-container">
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/popular" element={<PopularPage />} />
+        <Route path="/explore" element={<ExplorePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/r/:communityName" element={<CommunityPage />} />
+        <Route path="/create-community" element={<CreateCommunityPage />} />
+        <Route path="/create-post" element={<CreatePostPage />} />
+        <Route path="/r/:communityName/create-post" element={<CreatePostPage />} />
+        <Route path="/post/:postId" element={<PostPage />} />
+        <Route path="/u/:username" element={<ProfilePage />} />
       </Routes>
     </div>
   );

@@ -1,0 +1,162 @@
+/* Reddit Sans Font Family */
+@font-face {
+  font-family: 'Reddit Sans';
+  src: url('../assets/fonts/RedditSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Reddit Sans';
+  src: url('../assets/fonts/RedditSans-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Reddit Sans';
+  src: url('../assets/fonts/RedditSans-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Reddit Sans';
+  src: url('../assets/fonts/RedditSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+/* Reddit Color Palette */
+:root {
+  --reddit-orange: #FF4500;
+  --reddit-orange-hover: #FF5700;
+  --reddit-yellow: #FFB000;
+  --reddit-dark-orange: #E03A00;
+  --reddit-blue: #0079D3;
+  --reddit-blue-hover: #005BA1;
+  --reddit-dark-blue: #004E7C;
+  --reddit-light-gray: #F7F7F8;
+  --reddit-gray: #EDEFF1;
+  --reddit-medium-gray: #D7DADC;
+  --reddit-dark-gray: #878A8C;
+  --reddit-darker-gray: #1A1A1B;
+  --reddit-text-primary: #1C1C1C;
+  --reddit-text-secondary: #7C7C7C;
+  --reddit-text-tertiary: #A8A8A8;
+  --reddit-border: #EDEFF1;
+  --reddit-white: #FFFFFF;
+  --reddit-purple: #A8A8A8;
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 0px;
+}
+
+/* Dark Mode Variables */
+body.dark-mode {
+  --reddit-light-gray: #1A1A1B;
+  --reddit-gray: #272729;
+  --reddit-medium-gray: #343536;
+  --reddit-dark-gray: #818384;
+  --reddit-darker-gray: #D7DADC;
+  --reddit-text-primary: #D7DADC;
+  --reddit-text-secondary: #818384;
+  --reddit-text-tertiary: #818384;
+  --reddit-border: #343536;
+  --reddit-white: #1A1A1B;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--reddit-light-gray);
+  color: var(--reddit-text-primary);
+  line-height: 1.5;
+}
+
+/* Reddit Logo Font */
+.reddit-logo {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--reddit-orange);
+  text-decoration: none;
+}
+
+/* Button Styles */
+.btn-primary {
+  background-color: var(--reddit-orange);
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 4px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--reddit-orange-hover);
+}
+
+.btn-secondary {
+  background-color: var(--reddit-gray);
+  color: var(--reddit-text-primary);
+  border: none;
+  border-radius: 9999px;
+  padding: 4px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: var(--reddit-medium-gray);
+}
+
+/* Link Styles */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--reddit-white);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--reddit-medium-gray);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--reddit-dark-gray);
+}
+

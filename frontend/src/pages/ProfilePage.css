@@ -1,0 +1,39 @@
+.profile-page {
+  width: 100%;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  background-color: var(--reddit-white);
+}
+
+.profile-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+  background-color: var(--reddit-white);
+}
+
+.profile-content {
+  margin-top: 0;
+}
+
+.profile-posts,
+.profile-comments {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-loading,
+.profile-error,
+.profile-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--reddit-text-secondary);
+  font-size: 14px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.profile-error {
+  color: #c33;
+}
+

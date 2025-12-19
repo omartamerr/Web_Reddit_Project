@@ -1,0 +1,135 @@
+.community-sidebar {
+  width: 312px;
+  padding: 0 0 0 24px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 56px;
+  height: fit-content;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.sidebar-card {
+  background-color: var(--reddit-white);
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.community-info-header {
+  padding: 16px;
+}
+
+.community-info-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--reddit-text-primary);
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.community-edit-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--reddit-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.2s;
+  width: 28px;
+  height: 28px;
+}
+
+.community-edit-button:hover {
+  background-color: var(--reddit-gray);
+  color: var(--reddit-text-primary);
+}
+
+.community-description {
+  font-size: 14px;
+  color: var(--reddit-text-primary);
+  line-height: 1.5;
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.community-meta {
+  padding: 0 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--reddit-text-secondary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.meta-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--reddit-text-secondary);
+  flex-shrink: 0;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background-color: var(--reddit-border);
+  margin: 0;
+}
+
+.creator-section {
+  padding: 16px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--reddit-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.creator-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.creator-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.creator-avatar svg {
+  width: 32px;
+  height: 32px;
+}
+
+.creator-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.creator-username {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--reddit-text-primary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+

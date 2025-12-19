@@ -1,0 +1,169 @@
+.qr-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.qr-modal {
+  background-color: var(--reddit-white);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.qr-close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--reddit-text-secondary);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  transition: background-color 0.2s;
+  z-index: 1;
+}
+
+.qr-close-button:hover {
+  background-color: var(--reddit-gray);
+}
+
+.qr-modal-content {
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.qr-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--reddit-text-primary);
+  margin: 0;
+  text-align: center;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.qr-instruction {
+  font-size: 14px;
+  color: var(--reddit-text-primary);
+  text-align: center;
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.qr-code-container {
+  padding: 16px;
+  background-color: var(--reddit-white);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-code-image {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  display: block;
+}
+
+.qr-alternative {
+  font-size: 14px;
+  color: var(--reddit-text-primary);
+  text-align: center;
+  margin: 8px 0 0 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.qr-app-stores {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.qr-store-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  background-color: var(--reddit-white);
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.qr-store-button:hover {
+  background-color: var(--reddit-gray);
+  border-color: var(--reddit-medium-gray);
+  text-decoration: none;
+}
+
+.store-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.apple-icon {
+  fill: #000;
+}
+
+.store-button-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.store-button-top {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--reddit-text-secondary);
+  line-height: 1.2;
+}
+
+.store-button-bottom {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--reddit-text-primary);
+  line-height: 1.2;
+}
+
+.google-play .store-button-top {
+  color: var(--reddit-text-secondary);
+}
+
+.google-play .store-button-bottom {
+  color: var(--reddit-text-primary);
+}
+
+.app-store .store-button-top {
+  color: var(--reddit-text-secondary);
+}
+
+.app-store .store-button-bottom {
+  color: var(--reddit-text-primary);
+}
+

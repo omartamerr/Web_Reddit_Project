@@ -1,0 +1,5 @@
+.app-container {
+  min-height: 100vh;
+  background-color: var(--reddit-light-gray);
+}
+

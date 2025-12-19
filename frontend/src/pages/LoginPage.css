@@ -1,0 +1,238 @@
+.auth-page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.auth-modal {
+  background-color: var(--reddit-white);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--reddit-text-secondary);
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  z-index: 1;
+}
+
+.close-button:hover {
+  background-color: var(--reddit-gray);
+}
+
+.auth-content {
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.auth-logo img {
+  height: 40px;
+  width: auto;
+}
+
+.auth-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--reddit-text-primary);
+  margin: 0;
+  text-align: center;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-agreement {
+  font-size: 12px;
+  color: var(--reddit-text-secondary);
+  text-align: center;
+  line-height: 16px;
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-link {
+  color: var(--reddit-blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  background-color: var(--reddit-white);
+  color: var(--reddit-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s, border-color 0.2s;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-button:hover {
+  background-color: var(--reddit-gray);
+}
+
+.google-button {
+  margin-top: 8px;
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--reddit-border);
+}
+
+.divider-text {
+  font-size: 12px;
+  color: var(--reddit-text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-error {
+  background-color: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: center;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--reddit-text-primary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.required {
+  color: var(--reddit-orange);
+}
+
+.form-input {
+  padding: 12px;
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Reddit Sans', sans-serif;
+  background-color: var(--reddit-white);
+  color: var(--reddit-text-primary);
+  transition: border-color 0.2s;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--reddit-blue);
+}
+
+.form-input::placeholder {
+  color: var(--reddit-text-tertiary);
+}
+
+.form-options {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+}
+
+.forgot-link {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.submit-button {
+  background-color: var(--reddit-blue);
+  color: var(--reddit-white);
+  border: none;
+  margin-top: 8px;
+}
+
+.submit-button:hover:not(.disabled) {
+  background-color: var(--reddit-blue-hover);
+}
+
+.submit-button.disabled {
+  background-color: var(--reddit-medium-gray);
+  color: var(--reddit-text-secondary);
+  cursor: not-allowed;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 12px;
+  color: var(--reddit-text-secondary);
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.auth-switch .auth-link {
+  font-weight: 600;
+}
+
