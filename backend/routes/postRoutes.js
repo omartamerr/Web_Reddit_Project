@@ -1,16 +1,23 @@
 const express = require('express');
 const router = express.Router();
-const { createPost, getPosts, upvotePost, downvotePost, getCommunityPosts } = require('../controllers/postController');
-const { protect } = require('../middleware/authMiddleware');
+const {
+  getPosts,
+  getPost,
+  createPost,
+  upvotePost,
+  downvotePost,
+  deletePost,
+} = require('../controllers/postController');
+const { protect, optionalProtect } = require('../middleware/authMiddleware');
 
+// Public routes (with optional auth to get vote status)
+router.route('/').get(optionalProtect, getPosts);
+router.route('/:id').get(optionalProtect, getPost);
 
-// Anyone can see posts (GET), but only logged in users can create (POST)
-router.route('/')
-  .get(getPosts)
-  .post(protect, createPost);
-
-router.put('/:id/upvote', protect, upvotePost);
-router.put('/:id/downvote', protect, downvotePost);  
-router.get('/community/:communityId', getCommunityPosts);
+// Protected routes
+router.route('/').post(protect, createPost);
+router.route('/:id/upvote').put(protect, upvotePost);
+router.route('/:id/downvote').put(protect, downvotePost);
+router.route('/:id').delete(protect, deletePost);
 
 module.exports = router;

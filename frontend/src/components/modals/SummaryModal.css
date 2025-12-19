@@ -1,0 +1,219 @@
+.summary-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.summary-modal-content {
+  background: var(--reddit-white, #ffffff);
+  border-radius: 12px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.summary-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--reddit-border, #e5e5e5);
+}
+
+.summary-modal-logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.summary-modal-logo {
+  height: 32px;
+  width: auto;
+}
+
+.summary-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--reddit-text-secondary, #878a8c);
+  transition: color 0.2s;
+  border-radius: 4px;
+}
+
+.summary-modal-close:hover {
+  color: var(--reddit-text-primary, #1a1a1b);
+  background-color: var(--reddit-gray, #f6f7f8);
+}
+
+.summary-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* Loading State */
+.summary-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  min-height: 200px;
+}
+
+.summary-loading-animation {
+  margin-bottom: 24px;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-loader {
+  width: 60px;
+  height: 60px;
+  border: 4px solid var(--reddit-gray, #f6f7f8);
+  border-top: 4px solid var(--reddit-orange, #FF4500);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  position: relative;
+}
+
+.ai-loader::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: var(--reddit-orange, #FF4500);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { 
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% { 
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+}
+
+.summary-loading-text {
+  font-size: 16px;
+  color: var(--reddit-text-secondary, #878a8c);
+  font-family: 'Reddit Sans', sans-serif;
+  margin: 0;
+}
+
+/* Error State */
+.summary-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  min-height: 200px;
+  color: var(--reddit-orange, #FF4500);
+  text-align: center;
+}
+
+.summary-error svg {
+  margin-bottom: 16px;
+}
+
+.summary-error p {
+  font-size: 16px;
+  font-family: 'Reddit Sans', sans-serif;
+  margin: 0;
+}
+
+/* Summary Content */
+.summary-content {
+  color: var(--reddit-text-primary, #1a1a1b);
+}
+
+.summary-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  font-family: 'Reddit Sans', sans-serif;
+  color: var(--reddit-text-primary, #1a1a1b);
+}
+
+.summary-text {
+  font-size: 15px;
+  line-height: 1.6;
+  font-family: 'Reddit Sans', sans-serif;
+  color: var(--reddit-text-primary, #1a1a1b);
+}
+
+.summary-bullet {
+  margin-bottom: 12px;
+  padding-left: 8px;
+}
+
+.summary-paragraph {
+  margin-bottom: 12px;
+}
+
+/* Dark mode support */
+.dark-mode .summary-modal-content {
+  background: #1a1a1b;
+  border-color: #343536;
+}
+
+.dark-mode .summary-modal-header {
+  border-color: #343536;
+}
+
+.dark-mode .summary-modal-close {
+  color: #818384;
+}
+
+.dark-mode .summary-modal-close:hover {
+  color: #d7dadc;
+  background-color: #272729;
+}
+
+.dark-mode .summary-loading-text,
+.dark-mode .summary-title,
+.dark-mode .summary-text {
+  color: #d7dadc;
+}
+
+.dark-mode .ai-loader {
+  border-color: #343536;
+  border-top-color: var(--reddit-orange, #FF4500);
+}
+
+.dark-mode .ai-loader::before {
+  background: var(--reddit-orange, #FF4500);
+}
+
+

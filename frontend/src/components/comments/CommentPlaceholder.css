@@ -1,0 +1,36 @@
+.comment-input-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--reddit-white);
+  border: 2px solid var(--reddit-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.comment-input-placeholder:hover {
+  border-color: var(--reddit-blue);
+  background-color: var(--reddit-light-gray);
+}
+
+.comment-placeholder-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--reddit-text-secondary);
+  flex-shrink: 0;
+}
+
+.comment-placeholder-text {
+  font-size: 14px;
+  color: var(--reddit-text-secondary);
+  font-family: 'Reddit Sans', sans-serif;
+  flex: 1;
+}
+

@@ -1,0 +1,81 @@
+.community-highlights {
+  margin-bottom: 16px;
+  margin-top: 8px;
+}
+
+.highlights-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--reddit-text-primary);
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.highlight-card {
+  background-color: var(--reddit-white);
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.highlight-card:hover {
+  border-color: var(--reddit-medium-gray);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+}
+
+.highlight-image {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  background-color: var(--reddit-light-gray);
+}
+
+.highlight-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.highlight-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.highlight-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--reddit-text-primary);
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.highlight-flair {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--reddit-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+

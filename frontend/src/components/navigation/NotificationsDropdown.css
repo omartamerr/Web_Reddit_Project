@@ -1,0 +1,219 @@
+.notifications-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 360px;
+  max-height: 500px;
+  background: white;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--reddit-border, #e5e5e5);
+}
+
+.notifications-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--reddit-text-primary, #1a1a1b);
+  margin: 0;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.notifications-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.notifications-mark-all-read,
+.notifications-clear-all {
+  background: none;
+  border: none;
+  color: var(--reddit-orange, #FF4500);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.notifications-mark-all-read:hover,
+.notifications-clear-all:hover {
+  background-color: var(--reddit-gray, #f6f7f8);
+}
+
+.notifications-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+  border-bottom: 1px solid var(--reddit-border, #e5e5e5);
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background-color: var(--reddit-gray, #f6f7f8);
+}
+
+.notification-item.notification-unread {
+  background-color: var(--reddit-light-gray, #edeff1);
+}
+
+.notification-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--reddit-light-gray, #edeff1);
+}
+
+.notification-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notification-default-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--reddit-orange, #FF4500);
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notification-text {
+  font-size: 14px;
+  color: var(--reddit-text-primary, #1a1a1b);
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.4;
+}
+
+.notification-time {
+  font-size: 12px;
+  color: var(--reddit-text-secondary, #878a8c);
+}
+
+.notification-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--reddit-orange, #FF4500);
+  flex-shrink: 0;
+}
+
+.notifications-loading,
+.notifications-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--reddit-text-secondary, #878a8c);
+  font-size: 14px;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Dark mode support */
+.dark-mode .notifications-dropdown {
+  background: #1a1a1b;
+  border-color: #343536;
+}
+
+.dark-mode .notifications-header {
+  border-color: #343536;
+}
+
+.dark-mode .notifications-title,
+.dark-mode .notification-text {
+  color: #d7dadc;
+}
+
+.dark-mode .notification-time {
+  color: #818384;
+}
+
+.dark-mode .notification-item {
+  border-color: #343536;
+}
+
+.dark-mode .notification-item:hover,
+.dark-mode .notification-item.notification-unread {
+  background-color: #272729;
+}
+
+.dark-mode .notifications-mark-all-read:hover {
+  background-color: #272729;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.notification-approve-btn,
+.notification-decline-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.notification-approve-btn {
+  background-color: var(--reddit-orange, #FF4500);
+  color: white;
+}
+
+.notification-approve-btn:hover {
+  background-color: #e03e00;
+}
+
+.notification-decline-btn {
+  background-color: var(--reddit-gray, #f6f7f8);
+  color: var(--reddit-text-primary, #1a1a1b);
+  border: 1px solid var(--reddit-border, #e5e5e5);
+}
+
+.notification-decline-btn:hover {
+  background-color: var(--reddit-medium-gray, #e5e5e5);
+}
+

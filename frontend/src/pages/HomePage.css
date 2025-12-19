@@ -1,0 +1,10 @@
+.home-page {
+  width: 100%;
+  background-color: var(--reddit-white);
+}
+
+.posts-section {
+  display: flex;
+  flex-direction: column;
+}
+

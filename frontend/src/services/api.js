@@ -1,0 +1,102 @@
+import axios from 'axios';
+
+// Create axios instance with base URL
+const API = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Add token to requests if user is logged in
+API.interceptors.request.use(
+  (config) => {
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (user && user.token) {
+      config.headers.Authorization = `Bearer ${user.token}`;
+    }
+    // Don't set Content-Type for FormData (let browser set it with boundary)
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Auth API
+export const authAPI = {
+  register: (userData) => API.post('/users/register', userData),
+  login: (userData) => API.post('/users/login', userData),
+  updateProfile: (userData) => API.put('/users/profile', userData),
+  searchUsers: (query) => API.get(`/users/search?q=${encodeURIComponent(query)}`),
+  deleteAccount: () => API.delete('/users/account'),
+};
+
+// Communities API
+export const communitiesAPI = {
+  getAll: (params = {}) => API.get('/communities', { params }),
+  getByName: (name) => API.get(`/communities/${name}`),
+  create: (communityData) => API.post('/communities', communityData),
+  getPopular: () => API.get('/communities?popular=true'),
+  join: (name) => API.put(`/communities/${name}/join`),
+  update: (name, communityData) => API.put(`/communities/${name}`, communityData),
+  delete: (name) => API.delete(`/communities/${name}`),
+  requestToPost: (name) => API.post(`/communities/${name}/request-post`),
+  approvePostRequest: (name, userId) => API.put(`/communities/${name}/approve-post/${userId}`),
+  declinePostRequest: (name, userId) => API.put(`/communities/${name}/decline-post/${userId}`),
+};
+
+// Drafts API
+export const draftsAPI = {
+  getAll: () => API.get('/drafts'),
+  getById: (id) => API.get(`/drafts/${id}`),
+  create: (draftData) => API.post('/drafts', draftData),
+  delete: (id) => API.delete(`/drafts/${id}`),
+};
+
+// Posts API
+export const postsAPI = {
+  getAll: (params = {}) => API.get('/posts', { params }),
+  getById: (id) => API.get(`/posts/${id}`),
+  create: (postData) => API.post('/posts', postData),
+  upvote: (id) => API.put(`/posts/${id}/upvote`),
+  downvote: (id) => API.put(`/posts/${id}/downvote`),
+  delete: (id) => API.delete(`/posts/${id}`),
+};
+
+// Comments API
+export const commentsAPI = {
+  getByPostId: (postId) => API.get(`/comments/${postId}`),
+  getByAuthor: (username) => API.get(`/comments?author=${username}`),
+  create: (postId, commentData) => API.post(`/comments/${postId}`, commentData),
+  delete: (id) => API.delete(`/comments/${id}`),
+  upvote: (id) => API.put(`/comments/${id}/upvote`),
+  downvote: (id) => API.put(`/comments/${id}/downvote`),
+};
+
+// Messages API
+export const messagesAPI = {
+  send: (recipientId, content) => API.post('/messages', { recipientId, content }),
+  getConversations: () => API.get('/messages/conversations'),
+  getConversation: (userId) => API.get(`/messages/conversation/${userId}`),
+};
+
+// Notifications API
+export const notificationsAPI = {
+  getAll: () => API.get('/notifications'),
+  getUnreadCount: () => API.get('/notifications/unread-count'),
+  markAsRead: (id) => API.put(`/notifications/${id}/read`),
+  markAllAsRead: () => API.put('/notifications/read-all'),
+  clearAll: () => API.delete('/notifications'),
+};
+
+// AI API
+export const aiAPI = {
+  summarize: (title, content) => API.post('/ai/summarize', { title, content }),
+};
+
+export default API;
+

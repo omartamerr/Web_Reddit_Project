@@ -31,6 +31,10 @@ const registerUser = async (req, res) => {
         _id: user.id,
         username: user.username,
         email: user.email,
+        avatar: user.avatar,
+        banner: user.banner,
+        bio: user.bio,
+        gender: user.gender,
         token: generateToken(user._id), // We will write this function below
       });
     } else {
@@ -57,6 +61,10 @@ const loginUser = async (req, res) => {
         _id: user.id,
         username: user.username,
         email: user.email,
+        avatar: user.avatar,
+        banner: user.banner,
+        bio: user.bio,
+        gender: user.gender,
         token: generateToken(user._id),
       });
     } else {

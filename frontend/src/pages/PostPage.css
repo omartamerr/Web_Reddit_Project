@@ -1,0 +1,205 @@
+.post-page {
+  width: 100%;
+  background-color: var(--reddit-white);
+}
+
+.post-page-wrapper {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.post-page-main-content {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 640px;
+  padding: 24px 24px 24px 0;
+  width: 640px;
+}
+
+.post-page-sidebar {
+  width: 312px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 56px;
+  padding: 16px 0 0 24px;
+  height: fit-content;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.sidebar-card {
+  background-color: var(--reddit-white);
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.community-info-header {
+  margin-bottom: 16px;
+}
+
+.community-header-with-join {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.community-icon-small {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--reddit-orange);
+}
+
+.community-icon-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-icon-small svg {
+  width: 40px;
+  height: 40px;
+}
+
+.community-title-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.community-name-link {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--reddit-text-primary);
+  text-decoration: none;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.community-name-link:hover {
+  text-decoration: underline;
+}
+
+.community-description {
+  font-size: 14px;
+  color: var(--reddit-text-primary);
+  margin: 0;
+  line-height: 1.5;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.community-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--reddit-text-secondary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.meta-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--reddit-text-secondary);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background-color: var(--reddit-border);
+  margin: 16px 0;
+}
+
+.creator-section {
+  margin-top: 16px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--reddit-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.creator-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.creator-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.creator-avatar svg {
+  width: 32px;
+  height: 32px;
+}
+
+.creator-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.creator-username {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--reddit-text-primary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.community-join-button {
+  padding: 4px 16px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Reddit Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border: none;
+  background-color: var(--reddit-blue);
+  color: white;
+  white-space: nowrap;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.community-join-button:hover {
+  background-color: var(--reddit-blue-hover);
+}
+
+.community-join-button.joined {
+  background-color: var(--reddit-white);
+  color: var(--reddit-blue);
+  border: 1px solid var(--reddit-blue);
+}
+
+.community-join-button.joined:hover {
+  background-color: var(--reddit-gray);
+}
+

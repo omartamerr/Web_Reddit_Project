@@ -1,0 +1,21 @@
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.comment-list-empty {
+  background-color: var(--reddit-white);
+  border: 1px solid var(--reddit-border);
+  border-radius: 4px;
+  padding: 40px;
+  text-align: center;
+  color: var(--reddit-text-secondary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.comment-list-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+

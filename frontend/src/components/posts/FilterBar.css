@@ -1,0 +1,50 @@
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--reddit-border);
+  margin-bottom: 0;
+  background-color: var(--reddit-white);
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--reddit-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Reddit Sans', sans-serif;
+  transition: color 0.2s;
+}
+
+.filter-item:hover {
+  color: var(--reddit-text-primary);
+}
+
+.filter-text {
+  color: var(--reddit-text-primary);
+}
+
+.filter-chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--reddit-text-secondary);
+  flex-shrink: 0;
+}
+
+.filter-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--reddit-text-secondary);
+  flex-shrink: 0;
+}
+
+.filter-divider {
+  flex: 1;
+  height: 1px;
+  background-color: var(--reddit-border);
+}
+

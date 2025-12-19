@@ -1,0 +1,240 @@
+.create-community-step {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 90vh;
+}
+
+.step-header {
+  padding: 24px 24px 16px 24px;
+  border-bottom: 1px solid var(--reddit-border);
+}
+
+.step-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--reddit-text-primary);
+  margin: 0 0 8px 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.step-description {
+  font-size: 14px;
+  color: var(--reddit-text-secondary);
+  margin: 0;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.step-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.search-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--reddit-gray);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.search-icon {
+  font-size: 16px;
+  color: var(--reddit-text-secondary);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--reddit-text-primary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.search-input::placeholder {
+  color: var(--reddit-text-secondary);
+}
+
+.topics-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--reddit-text-secondary);
+  margin-bottom: 12px;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.selected-topics {
+  margin-bottom: 16px;
+}
+
+.selected-topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.selected-topic-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #E3F2FD;
+  color: #1976D2;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.remove-topic-button {
+  background: none;
+  border: none;
+  color: #1976D2;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.remove-topic-button:hover {
+  color: #1565C0;
+}
+
+.topics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.topic-category {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--reddit-text-primary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.category-emoji {
+  font-size: 16px;
+}
+
+.category-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topic-button {
+  background-color: var(--reddit-gray);
+  border: none;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--reddit-text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.topic-button:hover:not(:disabled) {
+  background-color: var(--reddit-medium-gray);
+}
+
+.topic-button.selected {
+  background-color: #E3F2FD;
+  color: #1976D2;
+}
+
+.topic-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.step-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--reddit-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.step-indicators {
+  display: flex;
+  gap: 6px;
+}
+
+.step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--reddit-medium-gray);
+}
+
+.step-dot.active {
+  background-color: var(--reddit-blue);
+  width: 8px;
+  height: 8px;
+}
+
+.step-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.back-button,
+.next-button {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Reddit Sans', sans-serif;
+  border: none;
+}
+
+.back-button {
+  background-color: transparent;
+  color: var(--reddit-text-primary);
+}
+
+.back-button:hover {
+  background-color: var(--reddit-gray);
+}
+
+.next-button {
+  background-color: var(--reddit-blue);
+  color: white;
+}
+
+.next-button.enabled:hover {
+  background-color: var(--reddit-blue-hover);
+}
+
+.next-button.disabled {
+  background-color: var(--reddit-medium-gray);
+  color: var(--reddit-text-secondary);
+  cursor: not-allowed;
+}
+

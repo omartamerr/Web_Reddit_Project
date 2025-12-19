@@ -1,0 +1,450 @@
+/* Chat Box - Bottom Right */
+.chat-box {
+  position: fixed;
+  bottom: 0;
+  right: 20px;
+  width: 380px;
+  height: 600px;
+  background: white;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-bottom: none;
+}
+
+.chat-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--reddit-border, #e5e5e5);
+  background: var(--reddit-white, #ffffff);
+  border-radius: 8px 8px 0 0;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--reddit-text-primary, #1a1a1b);
+  margin: 0;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-header-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--reddit-text-secondary, #878a8c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.chat-header-button:hover {
+  background-color: var(--reddit-gray, #f6f7f8);
+  color: var(--reddit-text-primary, #1a1a1b);
+}
+
+/* Minimized State */
+.chat-box-minimized {
+  position: fixed;
+  bottom: 0;
+  right: 20px;
+  width: 120px;
+  height: 48px;
+  background: var(--reddit-orange, #FF4500);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-bottom: none;
+  transition: background-color 0.2s;
+}
+
+.chat-box-minimized:hover {
+  background: var(--reddit-orange-dark, #e03e00);
+}
+
+.chat-minimized-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-minimized-text {
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Conversations View */
+.chat-conversations-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-search-container {
+  position: relative;
+  padding: 12px;
+  border-bottom: 1px solid var(--reddit-border, #e5e5e5);
+}
+
+.chat-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.chat-search-input:focus {
+  border-color: var(--reddit-orange, #FF4500);
+}
+
+.chat-search-results {
+  position: absolute;
+  top: 100%;
+  left: 12px;
+  right: 12px;
+  background: white;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-radius: 4px;
+  margin-top: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.chat-search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.chat-search-result-item:hover {
+  background-color: var(--reddit-gray, #f6f7f8);
+}
+
+.chat-conversations-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.chat-conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.chat-conversation-item:hover {
+  background-color: var(--reddit-gray, #f6f7f8);
+}
+
+.chat-conversation-avatar,
+.chat-search-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--reddit-light-gray, #edeff1);
+}
+
+.chat-conversation-avatar img,
+.chat-search-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-default-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--reddit-orange, #FF4500);
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.chat-default-avatar.small {
+  font-size: 12px;
+}
+
+.chat-conversation-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-conversation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-conversation-name,
+.chat-search-username {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--reddit-text-primary, #1a1a1b);
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.chat-conversation-time {
+  font-size: 12px;
+  color: var(--reddit-text-secondary, #878a8c);
+}
+
+.chat-conversation-preview {
+  font-size: 13px;
+  color: var(--reddit-text-secondary, #878a8c);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-sent-indicator {
+  font-weight: 500;
+}
+
+.chat-unread-badge {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: var(--reddit-orange, #FF4500);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* Messages View */
+.chat-messages-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-messages-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 75%;
+}
+
+.chat-message-own {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-message-other {
+  align-self: flex-start;
+}
+
+.chat-message-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--reddit-light-gray, #edeff1);
+}
+
+.chat-message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-message-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-message-own .chat-message-content {
+  align-items: flex-end;
+}
+
+.chat-message-text {
+  padding: 8px 12px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+  word-wrap: break-word;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.chat-message-own .chat-message-text {
+  background: var(--reddit-orange, #FF4500);
+  color: white;
+}
+
+.chat-message-other .chat-message-text {
+  background: var(--reddit-gray, #f6f7f8);
+  color: var(--reddit-text-primary, #1a1a1b);
+}
+
+.chat-message-time {
+  font-size: 11px;
+  color: var(--reddit-text-secondary, #878a8c);
+  padding: 0 4px;
+}
+
+.chat-input-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--reddit-border, #e5e5e5);
+  background: var(--reddit-white, #ffffff);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--reddit-border, #e5e5e5);
+  border-radius: 20px;
+  font-size: 14px;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.chat-input:focus {
+  border-color: var(--reddit-orange, #FF4500);
+}
+
+.chat-input:disabled {
+  background: var(--reddit-gray, #f6f7f8);
+  cursor: not-allowed;
+}
+
+.chat-send-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--reddit-orange, #FF4500);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+}
+
+.chat-send-button:hover:not(:disabled) {
+  background: var(--reddit-orange-dark, #e03e00);
+}
+
+.chat-send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-loading,
+.chat-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--reddit-text-secondary, #878a8c);
+  font-size: 14px;
+  font-family: 'Reddit Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Dark mode support */
+.dark-mode .chat-box,
+.dark-mode .chat-search-results {
+  background: #1a1a1b;
+  border-color: #343536;
+}
+
+.dark-mode .chat-box-header,
+.dark-mode .chat-input-form {
+  background: #1a1a1b;
+  border-color: #343536;
+}
+
+.dark-mode .chat-header-title,
+.dark-mode .chat-conversation-name,
+.dark-mode .chat-search-username {
+  color: #d7dadc;
+}
+
+.dark-mode .chat-conversation-preview,
+.dark-mode .chat-message-time {
+  color: #818384;
+}
+
+.dark-mode .chat-input {
+  background: #272729;
+  border-color: #343536;
+  color: #d7dadc;
+}
+
+.dark-mode .chat-message-other .chat-message-text {
+  background: #272729;
+  color: #d7dadc;
+}
+
+.dark-mode .chat-conversation-item:hover,
+.dark-mode .chat-search-result-item:hover {
+  background-color: #272729;
+}
+

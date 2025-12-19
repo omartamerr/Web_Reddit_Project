@@ -1,106 +1,251 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import MainLayout from '../components/layout/MainLayout';
+import PostCard from '../components/posts/PostCard';
+import CommunityHeader from '../components/community/CommunityHeader';
+import CommunitySidebar from '../components/community/CommunitySidebar';
+import CommunityHighlights from '../components/community/CommunityHighlights';
+import { communitiesAPI, postsAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
+import './CommunityPage.css';
 
 const CommunityPage = () => {
-  const { id } = useParams();
+  const { communityName } = useParams();
+  const { user } = useAuth();
   const [community, setCommunity] = useState(null);
-  const [posts, setPosts] = useState([]); // Store posts here
-  const [isMember, setIsMember] = useState(false);
+  const [posts, setPosts] = useState([]);
+  const [pinnedPosts, setPinnedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const user = JSON.parse(localStorage.getItem('user'));
+  const [error, setError] = useState(null);
+  const [isJoined, setIsJoined] = useState(false);
+  const [hasRequested, setHasRequested] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // 1. Fetch Community Info
-        const commRes = await axios.get(`http://localhost:5000/api/communities/${id}`);
-        setCommunity(commRes.data);
-        
-        if (user && commRes.data.members.some(member => member._id === user._id)) {
-          setIsMember(true);
-        }
+    fetchCommunity();
+    fetchPosts();
+  }, [communityName, user?._id]);
 
-        // 2. Fetch Posts for this Community (NEW)
-        const postsRes = await axios.get(`http://localhost:5000/api/posts/community/${id}`);
-        setPosts(postsRes.data);
-        
-        setLoading(false);
-      } catch (error) {
-        console.error(error);
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, [id, user?._id]);
-
-  const handleJoinLeave = async () => {
-    if (!user) return alert("Please login to join");
+  const fetchCommunity = async () => {
     try {
-      const config = { headers: { Authorization: `Bearer ${user.token}` } };
-      const res = await axios.put(`http://localhost:5000/api/communities/${id}/join`, {}, config);
-      setIsMember(!isMember);
-      setCommunity(prev => ({ ...prev, members: res.data.members }));
-    } catch (error) {
-      alert("Error joining/leaving community");
+      const response = await communitiesAPI.getByName(communityName);
+      if (response.data) {
+        console.log('Community fetched:', {
+          name: response.data.name,
+          banner: response.data.banner,
+          icon: response.data.icon,
+          fullData: response.data
+        });
+        setCommunity(response.data);
+        // Check if user is joined
+        if (user && response.data.members) {
+          const userId = user._id.toString();
+          const memberIds = response.data.members.map(m => {
+            if (typeof m === 'string') return m;
+            return m.toString ? m.toString() : (m._id ? m._id.toString() : m);
+          });
+          setIsJoined(memberIds.includes(userId));
+        } else {
+          setIsJoined(false);
+        }
+        // Check if user has requested to post
+        if (user && response.data.postRequests) {
+          const userId = user._id.toString();
+          const hasRequest = response.data.postRequests.some(req => {
+            const reqUserId = typeof req.user === 'object' ? req.user._id?.toString() : req.user?.toString();
+            return reqUserId === userId;
+          });
+          setHasRequested(hasRequest);
+        } else {
+          setHasRequested(false);
+        }
+      } else {
+        setError('Community not found');
+      }
+    } catch (err) {
+      setError('Failed to load community');
+      console.error('Error fetching community:', err);
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (!community) return <div>Community not found</div>;
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const response = await postsAPI.getAll({ 
+        community: communityName,
+        sort: 'new',
+        limit: 25 
+      });
+      
+      // Separate pinned posts from regular posts
+      const pinned = response.data.filter(post => post.pinned);
+      const regular = response.data.filter(post => !post.pinned);
+      
+      // Format pinned posts
+      const formattedPinned = pinned.map(post => ({
+        _id: post._id,
+        subreddit: post.subreddit,
+        subredditIcon: post.subredditIcon,
+        timeAgo: post.timeAgo,
+        title: post.title,
+        upvotes: post.upvotes,
+        downvotes: post.downvotes,
+        userUpvoted: post.userUpvoted || false,
+        userDownvoted: post.userDownvoted || false,
+        comments: post.comments,
+        awards: 0,
+        image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
+        author: post.author,
+        authorId: post.authorId,
+        authorAvatar: post.authorAvatar,
+        flair: post.flair,
+      }));
+      
+      setPinnedPosts(formattedPinned);
+      
+      // Format regular posts
+      const formattedPosts = regular.map(post => ({
+        _id: post._id,
+        subreddit: post.subreddit,
+        subredditIcon: post.subredditIcon,
+        timeAgo: post.timeAgo,
+        title: post.title,
+        upvotes: post.upvotes,
+        downvotes: post.downvotes,
+        userUpvoted: post.userUpvoted || false,
+        userDownvoted: post.userDownvoted || false,
+        comments: post.comments,
+        awards: 0,
+        image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
+        author: post.author,
+        authorId: post.authorId,
+        authorAvatar: post.authorAvatar,
+      }));
+      
+      setPosts(formattedPosts);
+      setError(null);
+    } catch (err) {
+      setError('Failed to load posts');
+      console.error('Error fetching posts:', err);
+      setPosts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleJoin = async () => {
+    if (!user) {
+      window.location.href = '/login';
+      return;
+    }
+
+    try {
+      const response = await communitiesAPI.join(communityName);
+      setIsJoined(response.data.joined);
+      // Refresh community data to get updated member count
+      await fetchCommunity();
+    } catch (error) {
+      console.error('Error joining/leaving community:', error);
+      alert(error.response?.data?.message || 'Failed to join/leave community');
+    }
+  };
+
+  const handleRequestToPost = async () => {
+    if (!user) {
+      window.location.href = '/login';
+      return;
+    }
+
+    try {
+      await communitiesAPI.requestToPost(communityName);
+      setHasRequested(true);
+      alert('Request to post sent to community creator');
+      // Refresh community data
+      await fetchCommunity();
+    } catch (error) {
+      console.error('Error requesting to post:', error);
+      alert(error.response?.data?.message || 'Failed to send post request');
+    }
+  };
+
+  if (error && !community) {
+    return (
+      <MainLayout>
+        <div className="community-page">
+          <div className="error-message">{error}</div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  const isRestricted = community?.restricted || false;
+  // Check if user is approved to post
+  const isApproved = user && community?.approvedUsers && community.approvedUsers.some(id => {
+    const approvedId = typeof id === 'object' ? id._id?.toString() : id.toString();
+    return approvedId === user._id.toString();
+  });
+  const isCreator = user && community && community.creator && (
+    (typeof community.creator === 'object' ? community.creator._id?.toString() : community.creator.toString()) === user._id.toString()
+  );
+  const canPost = user && (!isRestricted || isCreator || isApproved);
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
-      
-      {/* Banner & Header */}
-      <div style={{ backgroundColor: '#0079D3', padding: '40px', color: 'white', borderRadius: '5px 5px 0 0' }}>
-        <h1 style={{ margin: 0 }}>r/{community.name}</h1>
-      </div>
-      <div style={{ backgroundColor: 'white', padding: '20px', border: '1px solid #ccc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <strong>{community.name}</strong>
-          <p style={{ margin: '5px 0', color: '#555' }}>{community.description}</p>
-          <small>{community.members.length} Members</small>
+    <MainLayout>
+      <div className="community-page">
+        <div className="community-header-wrapper">
+          <CommunityHeader 
+            community={community}
+            isJoined={isJoined}
+            isRestricted={isRestricted}
+            canPost={canPost}
+            hasRequested={hasRequested}
+            onJoin={handleJoin}
+            onRequestToPost={handleRequestToPost}
+            onUpdate={(updatedCommunity) => {
+              setCommunity(updatedCommunity);
+              fetchCommunity();
+            }}
+          />
         </div>
-        <button 
-          onClick={handleJoinLeave}
-          style={{ 
-            padding: '10px 20px', borderRadius: '20px', 
-            border: isMember ? '1px solid #0079D3' : 'none',
-            backgroundColor: isMember ? 'white' : '#0079D3', 
-            color: isMember ? '#0079D3' : 'white', 
-            cursor: 'pointer', fontWeight: 'bold'
-          }}
-        >
-          {isMember ? 'Joined' : 'Join Community'}
-        </button>
-      </div>
 
-      {/* Posts List (NEW) */}
-      <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {posts.length === 0 ? (
-          <p style={{ textAlign: 'center' }}>No posts in this community yet.</p>
-        ) : (
-          posts.map((post) => (
-            <div key={post._id} style={{ border: '1px solid #ccc', padding: '20px', borderRadius: '5px', backgroundColor: 'white' }}>
-              <small style={{ color: '#555' }}>Posted by u/{post.author?.username}</small>
-              
-              <Link to={`/post/${post._id}`} style={{ textDecoration: 'none', color: 'black' }}>
-                <h2 style={{ margin: '10px 0', cursor: 'pointer' }}>{post.title}</h2>
-              </Link>
-              
-              <p>{post.content}</p>
-              
-              <div style={{ marginTop: '15px', color: '#555' }}>
-                ⬆️ {post.upvotes.length} Upvotes • 💬 {post.comments.length} Comments
-              </div>
+        <div className="community-content-wrapper">
+          <div className="community-main">
+            {pinnedPosts.length > 0 && (
+              <CommunityHighlights posts={pinnedPosts} />
+            )}
+
+            <div className="posts-section">
+              {loading && (
+                <div style={{ padding: '20px', textAlign: 'center' }}>
+                  Loading posts...
+                </div>
+              )}
+              {error && (
+                <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>
+                  {error}
+                </div>
+              )}
+              {!loading && !error && posts.length === 0 && (
+                <div style={{ padding: '20px', textAlign: 'center' }}>
+                  No posts found in this community.
+                </div>
+              )}
+              {!loading && !error && posts.map((post) => (
+                <PostCard key={post._id} post={post} hideJoinButton={true} />
+              ))}
             </div>
-          ))
-        )}
-      </div>
+          </div>
 
-    </div>
+          <CommunitySidebar 
+            community={community} 
+            onUpdate={(updatedCommunity) => {
+              setCommunity(updatedCommunity);
+              // Refresh posts if needed
+              fetchCommunity();
+            }}
+          />
+        </div>
+      </div>
+    </MainLayout>
   );
 };
 

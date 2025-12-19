@@ -1,166 +1,332 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom';
+import MainLayout from '../components/layout/MainLayout';
+import PostCard from '../components/posts/PostCard';
+import ProfileHeader from '../components/profile/ProfileHeader';
+import ProfileTabs from '../components/profile/ProfileTabs';
+import ProfileSidebar from '../components/profile/ProfileSidebar';
+import CommentCard from '../components/profile/CommentCard';
+import { useAuth } from '../contexts/AuthContext';
+import { postsAPI, commentsAPI, authAPI } from '../services/api';
+import './ProfilePage.css';
 
 const ProfilePage = () => {
   const { username } = useParams();
-  const [profile, setProfile] = useState(null);
-  const [userPosts, setUserPosts] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
-  const [bio, setBio] = useState('');
-  
-  const currentUser = JSON.parse(localStorage.getItem('user'));
-  const isMyProfile = currentUser && currentUser.username === username;
+  const { user } = useAuth();
+  const [profileUser, setProfileUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [posts, setPosts] = useState([]);
+  const [comments, setComments] = useState([]);
+  const [upvoted, setUpvoted] = useState([]);
+  const [downvoted, setDownvoted] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const isOwnProfile = user && username === user.username;
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const profileRes = await axios.get(`http://localhost:5000/api/users/profile/${username}`);
-        setProfile(profileRes.data);
-        setBio(profileRes.data.bio || '');
+    // Reset profileUser when username changes to prevent stale data
+    setProfileUser(null);
+    fetchProfileData();
+  }, [username]); // Only refresh when URL username changes
 
-        const postsRes = await axios.get('http://localhost:5000/api/posts');
-        const myPosts = postsRes.data.filter(p => p.author.username === username);
-        setUserPosts(myPosts);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchData();
-  }, [username]);
-
-  const handleSaveBio = async () => {
+  const fetchProfileData = async () => {
     try {
-      const config = { headers: { Authorization: `Bearer ${currentUser.token}` } };
-      await axios.put('http://localhost:5000/api/users/profile', { bio }, config);
-      setProfile({ ...profile, bio });
-      setIsEditing(false);
-    } catch (error) {
-      alert("Error saving bio");
+      setLoading(true);
+      if (isOwnProfile && user) {
+        setProfileUser({
+          _id: user._id,
+          username: user.username,
+          email: user.email,
+          avatar: user.avatar,
+          banner: user.banner,
+          bio: user.bio,
+          createdAt: user.createdAt || new Date(),
+        });
+      } else {
+        // Fetch user data from API
+        try {
+          const response = await authAPI.searchUsers(username);
+          const foundUser = response.data.find(u => u.username === username);
+          if (foundUser) {
+            setProfileUser({
+              _id: foundUser._id,
+              username: foundUser.username,
+              email: foundUser.email || '',
+              avatar: foundUser.avatar || null,
+              banner: foundUser.banner || null,
+              bio: foundUser.bio || '',
+              createdAt: foundUser.createdAt || new Date(),
+            });
+          } else {
+            setError('User not found');
+            setProfileUser(null);
+          }
+        } catch (apiErr) {
+          console.error('Error fetching user from API:', apiErr);
+          setError('Failed to load profile');
+          setProfileUser(null);
+        }
+      }
+    } catch (err) {
+      setError('Failed to load profile');
+      console.error('Error fetching profile:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (!profile) return <div style={{padding: '20px'}}>Loading...</div>;
+  // Update profileUser when user data changes (for bio/gender updates)
+  // This doesn't reset content arrays, only updates the profile display
+  // IMPORTANT: Only update if viewing own profile AND username matches
+  useEffect(() => {
+    if (isOwnProfile && user && profileUser && username === user.username && profileUser._id === user._id) {
+      setProfileUser(prev => ({
+        ...prev,
+        username: user.username,
+        bio: user.bio,
+        gender: user.gender,
+        avatar: user.avatar,
+        banner: user.banner,
+      }));
+    }
+  }, [user?.username, user?.bio, user?.gender, user?.avatar, user?.banner, isOwnProfile, username, user?._id, profileUser?._id]);
+
+  const fetchUserPosts = async () => {
+    try {
+      setLoading(true);
+      const response = await postsAPI.getAll({ author: username, limit: 25 });
+      const formattedPosts = response.data.map(post => ({
+        _id: post._id,
+        subreddit: post.subreddit,
+        subredditIcon: post.subredditIcon,
+        timeAgo: post.timeAgo,
+        title: post.title,
+        upvotes: post.upvotes,
+        downvotes: post.downvotes,
+        userUpvoted: post.userUpvoted || false,
+        userDownvoted: post.userDownvoted || false,
+        comments: post.comments,
+        awards: 0,
+        image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
+        author: post.author,
+        authorId: post.authorId,
+        authorAvatar: post.authorAvatar,
+      }));
+      setPosts(formattedPosts);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching user posts:', err);
+      setPosts([]);
+      setError(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchUserComments = async () => {
+    try {
+      setLoading(true);
+      const response = await commentsAPI.getByAuthor(username);
+      setComments(response.data || []);
+    } catch (err) {
+      console.error('Error fetching user comments:', err);
+      setComments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchUserUpvoted = async () => {
+    try {
+      setLoading(true);
+      const response = await postsAPI.getAll({ upvotedBy: username, limit: 25 });
+      const formattedPosts = response.data.map(post => ({
+        _id: post._id,
+        subreddit: post.subreddit,
+        subredditIcon: post.subredditIcon,
+        timeAgo: post.timeAgo,
+        title: post.title,
+        upvotes: post.upvotes,
+        downvotes: post.downvotes,
+        userUpvoted: post.userUpvoted || false,
+        userDownvoted: post.userDownvoted || false,
+        comments: post.comments,
+        awards: 0,
+        image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
+        author: post.author,
+      }));
+      setUpvoted(formattedPosts);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching upvoted posts:', err);
+      setUpvoted([]);
+      setError(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchUserDownvoted = async () => {
+    try {
+      setLoading(true);
+      const response = await postsAPI.getAll({ downvotedBy: username, limit: 25 });
+      const formattedPosts = response.data.map(post => ({
+        _id: post._id,
+        subreddit: post.subreddit,
+        subredditIcon: post.subredditIcon,
+        timeAgo: post.timeAgo,
+        title: post.title,
+        upvotes: post.upvotes,
+        downvotes: post.downvotes,
+        userUpvoted: post.userUpvoted || false,
+        userDownvoted: post.userDownvoted || false,
+        comments: post.comments,
+        awards: 0,
+        image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
+        author: post.author,
+      }));
+      setDownvoted(formattedPosts);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching downvoted posts:', err);
+      setDownvoted([]);
+      setError(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Always fetch when switching tabs
+    if (activeTab === 'overview' || activeTab === 'posts') {
+      fetchUserPosts();
+    } else if (activeTab === 'comments') {
+      fetchUserComments();
+    } else if (activeTab === 'upvoted') {
+      fetchUserUpvoted();
+    } else if (activeTab === 'downvoted') {
+      fetchUserDownvoted();
+    }
+  }, [activeTab, username]);
+
+  const renderContent = () => {
+    let content = [];
+    let isLoading = false;
+    
+    if (activeTab === 'overview' || activeTab === 'posts') {
+      content = posts;
+      isLoading = loading;
+    } else if (activeTab === 'comments') {
+      content = comments;
+      isLoading = loading;
+    } else if (activeTab === 'upvoted') {
+      content = upvoted;
+      isLoading = loading;
+    } else if (activeTab === 'downvoted') {
+      content = downvoted;
+      isLoading = loading;
+    }
+
+    if (isLoading) {
+      return <div className="profile-loading">Loading...</div>;
+    }
+
+    if (error) {
+      return <div className="profile-error">{error}</div>;
+    }
+
+    if (content.length === 0) {
+      return (
+        <div className="profile-empty">
+          {activeTab === 'overview' && 'No content yet'}
+          {activeTab === 'posts' && 'No posts yet'}
+          {activeTab === 'comments' && 'No comments yet'}
+          {activeTab === 'upvoted' && 'No upvoted posts yet'}
+          {activeTab === 'downvoted' && 'No downvoted posts yet'}
+        </div>
+      );
+    }
+
+    if (activeTab === 'comments') {
+      return (
+        <div className="profile-comments">
+          {content.map((comment) => (
+            <CommentCard key={comment._id} comment={comment} />
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="profile-posts">
+        {content.map((post) => (
+          <PostCard key={post._id} post={post} />
+        ))}
+      </div>
+    );
+  };
+
+  if (loading && !profileUser) {
+    return (
+      <MainLayout>
+        <div className="profile-page">
+          <div className="profile-loading">Loading profile...</div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!profileUser) {
+    return (
+      <MainLayout>
+        <div className="profile-page">
+          <div className="profile-error">User not found</div>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
-    <div>
-      {/* 1. Header Navigation Tabs (Visual only for now) */}
-      <div style={{ backgroundColor: 'white', padding: '0 20px', display: 'flex', justifyContent: 'center', borderBottom: '1px solid #ccc' }}>
-         <div style={{ width: '100%', maxWidth: '1000px', display: 'flex', gap: '20px' }}>
-            {['Overview', 'Posts', 'Comments', 'Saved', 'Hidden'].map(tab => (
-              <div key={tab} style={{ 
-                padding: '15px 5px', 
-                cursor: 'pointer', 
-                fontWeight: tab === 'Overview' ? 'bold' : 'normal',
-                borderBottom: tab === 'Overview' ? '3px solid #0079D3' : 'none',
-                color: tab === 'Overview' ? 'black' : '#777'
-              }}>
-                {tab}
-              </div>
-            ))}
-         </div>
-      </div>
-
-      {/* 2. Main Content Area */}
-      <div style={{ maxWidth: '1000px', margin: '0 auto', paddingTop: '20px', display: 'flex', gap: '24px', padding: '20px' }}>
-        
-        {/* LEFT COLUMN: POSTS */}
-        <div style={{ flex: 2 }}>
-          {userPosts.length === 0 ? (
-            <div style={{ textAlign: 'center', marginTop: '50px' }}>
-              <div style={{ fontSize: '40px', marginBottom: '20px' }}>🤖</div>
-              <h3 style={{ color: '#1c1c1c' }}>{username} hasn't posted anything yet.</h3>
-            </div>
-          ) : (
-            userPosts.map(post => (
-              <div key={post._id} className="reddit-card" style={{ padding: '10px', display: 'flex', gap: '10px' }}>
-                 {/* Vote Sidebar */}
-                 <div style={{ width: '40px', backgroundColor: '#F8F9FA', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '8px 0' }}>
-                    <div>⬆️</div>
-                    <div style={{ fontWeight: 'bold', margin: '5px 0' }}>{post.upvotes.length}</div>
-                    <div>⬇️</div>
-                 </div>
-                 {/* Post Content */}
-                 <div style={{ flex: 1, padding: '5px' }}>
-                    <small style={{ color: '#787C7E' }}>Posted by u/{post.author.username}</small>
-                    <h3 style={{ margin: '5px 0' }}>{post.title}</h3>
-                    <p style={{ fontSize: '14px', lineHeight: '1.5' }}>{post.content}</p>
-                    <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#787C7E', marginTop: '10px' }}>
-                       💬 {post.comments.length} Comments
-                    </div>
-                 </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* RIGHT COLUMN: PROFILE CARD (The one from your screenshot) */}
-        <div style={{ flex: 1 }}>
-          <div className="reddit-card" style={{ position: 'relative', overflow: 'visible' }}>
-            
-            {/* Blue Banner */}
-            <div style={{ height: '90px', backgroundColor: '#33a8ff', borderRadius: '4px 4px 0 0' }}></div>
-            
-            {/* Avatar (Overlapping) */}
-            <div style={{ 
-              width: '80px', height: '80px', backgroundColor: 'white', borderRadius: '10px', 
-              position: 'absolute', top: '50px', left: '20px', border: '4px solid white',
-              backgroundImage: 'url(https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png)',
-              backgroundSize: 'cover'
-            }}></div>
-
-            <div style={{ padding: '12px', marginTop: '30px' }}>
-              
-              <h2 style={{ fontSize: '22px', marginBottom: '2px' }}>{profile.username}</h2>
-              <p style={{ color: '#787C7E', fontSize: '12px', margin: 0 }}>u/{profile.username}</p>
-              
-              {/* Action Buttons */}
-              {isMyProfile && (
-                 <button 
-                  onClick={() => setIsEditing(!isEditing)} 
-                  style={{ 
-                    width: '100%', marginTop: '15px', padding: '8px', borderRadius: '20px',
-                    backgroundImage: 'linear-gradient(to right, #ec008c, #fc6767)',
-                    color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer'
-                  }}
-                 >
-                   {isEditing ? 'Cancel Editing' : 'Edit Profile'}
-                 </button>
-              )}
-
-              {/* Bio Stats */}
-              <div style={{ marginTop: '15px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div>
-                    <div style={{ fontWeight: 'bold' }}>1</div>
-                    <div style={{ fontSize: '12px', color: '#777' }}>Karma</div>
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 'bold' }}>{new Date(profile.createdAt).toLocaleDateString()}</div>
-                    <div style={{ fontSize: '12px', color: '#777' }}>Cake Day</div>
-                  </div>
-                </div>
-                
-                {isEditing ? (
-                  <>
-                    <textarea 
-                      value={bio} 
-                      onChange={(e) => setBio(e.target.value)}
-                      style={{ width: '95%', padding: '5px', borderRadius: '4px', border: '1px solid #ccc' }} 
-                    />
-                    <button onClick={handleSaveBio} className="btn-primary" style={{ marginTop: '5px', width: '100%' }}>Save Bio</button>
-                  </>
-                ) : (
-                  <p style={{ fontSize: '14px', marginTop: '10px' }}>{profile.bio || "No description provided."}</p>
-                )}
-              </div>
-            </div>
-
+    <MainLayout>
+      <div className="profile-page">
+        <div className="profile-main">
+          <ProfileHeader 
+            user={profileUser} 
+            isOwnProfile={isOwnProfile}
+            onAvatarUpdate={(avatarData) => {
+              if (avatarData && profileUser) {
+                setProfileUser({
+                  ...profileUser,
+                  avatar: {
+                    url: avatarData.url,
+                    publicId: avatarData.publicId
+                  }
+                });
+              }
+            }}
+          />
+          <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} isOwnProfile={isOwnProfile} />
+          <div className="profile-content">
+            {renderContent()}
           </div>
         </div>
-
+        <ProfileSidebar 
+          user={profileUser} 
+          isOwnProfile={isOwnProfile}
+          onBannerUpdate={(bannerData) => {
+            if (bannerData && profileUser) {
+              setProfileUser({
+                ...profileUser,
+                banner: {
+                  url: bannerData.url,
+                  publicId: bannerData.publicId
+                }
+              });
+            }
+          }}
+        />
       </div>
-    </div>
+    </MainLayout>
   );
 };
 
