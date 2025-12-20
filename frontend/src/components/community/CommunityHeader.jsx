@@ -11,6 +11,7 @@ const CommunityHeader = ({
   isRestricted, 
   canPost, 
   hasRequested,
+  isCreator: isCreatorProp,
   onJoin, 
   onRequestToPost,
   onUpdate
@@ -25,8 +26,11 @@ const CommunityHeader = ({
   const bannerInputRef = useRef(null);
   const iconInputRef = useRef(null);
   
-  const isCreator = user && community && community.creator && 
-    (community.creator._id === user._id || community.creator.toString() === user._id);
+  // Use prop if provided, otherwise calculate from community data
+  const isCreator = isCreatorProp !== undefined 
+    ? isCreatorProp 
+    : (user && community && community.creator && 
+       (community.creator._id === user._id || community.creator.toString() === user._id));
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -62,6 +66,16 @@ const CommunityHeader = ({
     } finally {
       setIsDeleting(false);
       setShowMenu(false);
+    }
+  };
+
+  const handleJoinClick = () => {
+    if (isCreator) {
+      alert("Can't unjoin a community you created but you can always delete it");
+      return;
+    }
+    if (onJoin) {
+      onJoin();
     }
   };
 
@@ -256,12 +270,14 @@ const CommunityHeader = ({
                   Request to Post
                 </button>
               )}
-              <button 
-                className={`community-button join-button ${isJoined ? 'joined' : ''}`}
-                onClick={onJoin}
-              >
-                {isJoined ? 'Joined' : 'Join'}
-              </button>
+              {!isCreator && (
+                <button 
+                  className={`community-button join-button ${isJoined ? 'joined' : ''}`}
+                  onClick={handleJoinClick}
+                >
+                  {isJoined ? 'Joined' : 'Join'}
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -275,12 +291,14 @@ const CommunityHeader = ({
                   Create Post
                 </button>
               )}
-              <button 
-                className={`community-button join-button ${isJoined ? 'joined' : ''}`}
-                onClick={onJoin}
-              >
-                {isJoined ? 'Joined' : 'Join'}
-              </button>
+              {!isCreator && (
+                <button 
+                  className={`community-button join-button ${isJoined ? 'joined' : ''}`}
+                  onClick={handleJoinClick}
+                >
+                  {isJoined ? 'Joined' : 'Join'}
+                </button>
+              )}
             </>
           )}
           <div className="community-menu-wrapper" ref={menuRef}>

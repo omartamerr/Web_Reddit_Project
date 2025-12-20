@@ -67,10 +67,24 @@
   cursor: pointer;
   transition: background-color 0.2s;
   font-family: 'Reddit Sans', sans-serif;
+  border-radius: 4px;
+  margin: 0 8px;
 }
 
 .search-result-item:hover {
   background-color: var(--reddit-gray);
+}
+
+/* Box styling for user results - makes user profiles visually distinct */
+.search-result-user {
+  border: 1px solid var(--reddit-border);
+  background-color: var(--reddit-white);
+  margin: 4px 8px;
+}
+
+.search-result-user:hover {
+  background-color: var(--reddit-gray);
+  border-color: var(--reddit-text-primary);
 }
 
 .search-result-icon {

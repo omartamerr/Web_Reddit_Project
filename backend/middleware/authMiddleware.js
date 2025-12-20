@@ -1,55 +1,54 @@
+// Authentication middleware for protecting routes
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Middleware to protect routes - requires valid JWT token
+// Returns 401 if token is missing or invalid
 const protect = async (req, res, next) => {
   let token;
 
-  // Check if header has "Bearer <token>"
+  // Extract token from Authorization header (format: "Bearer <token>")
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
-      // Get token from header
       token = req.headers.authorization.split(' ')[1];
 
-      // Verify token
+      // Verify and decode the JWT token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      // Get user from the ID in the token
+      // Fetch user from database and attach to request object (excluding password)
       req.user = await User.findById(decoded.id).select('-password');
 
-      next();
+      next(); // Continue to next middleware/route handler
     } catch (error) {
       console.log(error);
       res.status(401).json({ message: 'Not authorized' });
     }
   }
 
+  // If no token found, return 401
   if (!token) {
     res.status(401).json({ message: 'Not authorized, no token' });
   }
 };
 
-// Optional protect - doesn't fail if no token, just sets req.user to null
+// Optional authentication - doesn't require token but sets req.user if valid token exists
+// Useful for routes that work for both authenticated and unauthenticated users
 const optionalProtect = async (req, res, next) => {
   let token;
 
-  // Check if header has "Bearer <token>"
+  // Try to extract and verify token if present
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
-      // Get token from header
       token = req.headers.authorization.split(' ')[1];
-
-      // Verify token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      // Get user from the ID in the token
       req.user = await User.findById(decoded.id).select('-password');
     } catch (error) {
-      // If token is invalid, just continue without user
+      // If token is invalid, continue without setting user
       req.user = null;
     }
   }
 
-  // Always continue, even if no token
+  // Always continue to next middleware, regardless of token presence
   next();
 };
 

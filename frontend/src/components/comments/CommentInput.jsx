@@ -2,10 +2,12 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { commentsAPI } from '../../services/api';
 import { uploadPostImage } from '../../services/uploadAPI';
+import LoginPromptModal from '../modals/LoginPromptModal';
 import './CommentInput.css';
 
 const CommentInput = ({ postId, parentCommentId = null, onCommentAdded, onCancel }) => {
   const { user } = useAuth();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -87,6 +89,10 @@ const CommentInput = ({ postId, parentCommentId = null, onCommentAdded, onCancel
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!content.trim() && !imageFile) return;
 
     try {
@@ -118,14 +124,37 @@ const CommentInput = ({ postId, parentCommentId = null, onCommentAdded, onCancel
       }
     } catch (err) {
       console.error('Error creating comment:', err);
-      setError('Failed to post comment');
+      if (err.response?.status === 401) {
+        setShowLoginModal(true);
+      } else {
+        setError('Failed to post comment');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   if (!user) {
-    return null;
+    return (
+      <>
+        <div className="comment-input-container">
+          <div className="comment-input-login-prompt">
+            <p>You need to be logged in to comment.</p>
+            <button 
+              className="comment-login-button"
+              onClick={() => setShowLoginModal(true)}
+            >
+              Login to Comment
+            </button>
+          </div>
+        </div>
+        <LoginPromptModal
+          isOpen={showLoginModal}
+          onClose={() => setShowLoginModal(false)}
+          message="You need to be logged in to comment on posts."
+        />
+      </>
+    );
   }
 
   return (
@@ -305,6 +334,11 @@ const CommentInput = ({ postId, parentCommentId = null, onCommentAdded, onCancel
           style={{ display: 'none' }}
         />
       </form>
+      <LoginPromptModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="You need to be logged in to comment on posts."
+      />
     </div>
   );
 };

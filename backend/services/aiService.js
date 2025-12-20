@@ -1,15 +1,11 @@
+// AI service for post summarization using Google Gemini
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-// Initialize Gemini AI
-// Note: For SDK 0.24.1+, try these models in order:
-// 1. gemini-pro (most stable, original model)
-// 2. gemini-1.5-flash (faster, newer)
-// 3. gemini-1.5-pro (more capable, newer)
+// Initialize Gemini AI client with API key from environment variables
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-// Get model name from env or use default
+// Get the Gemini model instance (defaults to gemini-pro if not specified)
 const getModel = () => {
-  // Try gemini-pro first (most compatible), fallback to gemini-1.5-flash if specified
   const modelName = process.env.GEMINI_MODEL || 'gemini-pro';
   console.log(`[AI Service] Using model: ${modelName}`);
   return genAI.getGenerativeModel({ model: modelName });
@@ -23,20 +19,20 @@ const getModel = () => {
  */
 const summarizePost = async (title, content) => {
   try {
-    // Validate inputs
+    // Validate required inputs
     if (!title || !content) {
       throw new Error('Title and content are required');
     }
 
-    // Combine title and content
+    // Combine title and content for processing
     const combinedText = `Title: ${title}\n\nContent:\n${content}`;
 
-    // Check combined length (approximately 8000 characters max)
+    // Enforce maximum length limit (8000 characters)
     if (combinedText.length > 8000) {
       throw new Error('Post content too long. Maximum 8000 characters allowed.');
     }
 
-    // Create the prompt
+    // Construct the prompt for AI summarization
     const prompt = `Summarize the following Reddit post in 3–5 bullet points.
 Focus only on the main ideas.
 Do not add new information.
@@ -44,7 +40,7 @@ Do not include opinions.
 
 ${combinedText}`;
 
-    // Generate content - get fresh model instance to ensure latest config
+    // Generate summary using Gemini AI
     const model = getModel();
     const result = await model.generateContent(prompt);
     const response = await result.response;
@@ -53,12 +49,11 @@ ${combinedText}`;
     return summary;
   } catch (error) {
     console.error('Error generating summary with Gemini:', error);
-    console.error('Full error details:', JSON.stringify(error, null, 2));
     
     const errorMessage = error.message || error.toString() || 'Unknown error';
     const modelName = process.env.GEMINI_MODEL || 'gemini-pro';
     
-    // Handle specific Gemini API errors
+    // Handle specific error types with user-friendly messages
     if (errorMessage.includes('API_KEY') || errorMessage.includes('API key') || errorMessage.includes('401')) {
       throw new Error('Invalid Gemini API key. Please check your GEMINI_API_KEY in .env');
     }
@@ -69,10 +64,10 @@ ${combinedText}`;
       throw new Error('Content blocked by safety filters');
     }
     if (errorMessage.includes('404') || errorMessage.includes('not found') || errorMessage.includes('Model not found')) {
-      throw new Error(`Model "${modelName}" not found. Please try one of these in your .env:\n- GEMINI_MODEL=gemini-pro\n- GEMINI_MODEL=gemini-1.5-flash\n- GEMINI_MODEL=gemini-1.5-pro\n\nMake sure your API key has access to the model you choose.`);
+      throw new Error(`Model "${modelName}" not found. Please check your GEMINI_MODEL setting in .env`);
     }
     
-    // Return the original error message for debugging
+    // Generic error fallback
     throw new Error(`Gemini API error: ${errorMessage}`);
   }
 };

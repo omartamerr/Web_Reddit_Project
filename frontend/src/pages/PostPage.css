@@ -145,6 +145,17 @@
   gap: 8px;
 }
 
+.creator-info.clickable {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.creator-info.clickable:hover {
+  background-color: var(--reddit-gray);
+}
+
 .creator-avatar {
   width: 32px;
   height: 32px;
@@ -154,6 +165,13 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background-color: var(--reddit-light-gray);
+}
+
+.creator-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .creator-avatar svg {

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadAvatar } from '../../services/uploadAPI';
 import './ProfileHeader.css';
@@ -6,7 +6,14 @@ import './ProfileHeader.css';
 const ProfileHeader = ({ user, isOwnProfile, onAvatarUpdate }) => {
   const { user: currentUser, updateUser } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Update local avatar URL when user or currentUser changes
+  useEffect(() => {
+    const url = user?.avatar?.url || currentUser?.avatar?.url;
+    setAvatarUrl(url);
+  }, [user?.avatar?.url, currentUser?.avatar?.url]);
 
   const handleAvatarClick = () => {
     if (isOwnProfile && fileInputRef.current) {
@@ -34,8 +41,22 @@ const ProfileHeader = ({ user, isOwnProfile, onAvatarUpdate }) => {
       setIsUploading(true);
       const result = await uploadAvatar(file);
       
+      if (!result || !result.url) {
+        throw new Error('Invalid response from server');
+      }
+
+      // Update local state immediately for instant feedback
+      // Add cache-busting parameter only on upload to ensure fresh image load
+      const avatarUrlWithCache = `${result.url}?t=${Date.now()}`;
+      setAvatarUrl(avatarUrlWithCache);
+      
+      // After a short delay, update to clean URL (without cache-busting) for future renders
+      setTimeout(() => {
+        setAvatarUrl(result.url);
+      }, 100);
+      
       // Update user avatar in context
-      if (updateUser && result) {
+      if (updateUser && result && currentUser) {
         const updatedUser = {
           ...currentUser,
           avatar: {
@@ -47,12 +68,17 @@ const ProfileHeader = ({ user, isOwnProfile, onAvatarUpdate }) => {
       }
 
       // Call parent callback if provided
-      if (onAvatarUpdate) {
-        onAvatarUpdate(result);
+      if (onAvatarUpdate && result) {
+        onAvatarUpdate({
+          url: result.url,
+          publicId: result.publicId
+        });
       }
     } catch (error) {
       console.error('Error uploading avatar:', error);
       alert('Failed to upload avatar. Please try again.');
+      // Reset avatar URL on error
+      setAvatarUrl(user?.avatar?.url || currentUser?.avatar?.url);
     } finally {
       setIsUploading(false);
       // Reset file input
@@ -63,10 +89,23 @@ const ProfileHeader = ({ user, isOwnProfile, onAvatarUpdate }) => {
   };
 
   const renderAvatar = () => {
-    const avatarUrl = user?.avatar?.url || currentUser?.avatar?.url;
+    // Use local state if available, otherwise fall back to props/context
+    const displayUrl = avatarUrl !== null ? avatarUrl : (user?.avatar?.url || currentUser?.avatar?.url);
     
-    if (avatarUrl) {
-      return <img src={avatarUrl} alt={user?.username || 'avatar'} className="profile-avatar-img" />;
+    if (displayUrl) {
+      return (
+        <img 
+          src={displayUrl} 
+          alt={user?.username || currentUser?.username || 'avatar'} 
+          className="profile-avatar-img"
+          key={displayUrl} // Force re-render when URL changes
+          onError={(e) => {
+            // Fallback to default if image fails to load
+            console.error('Failed to load avatar image:', displayUrl);
+            e.target.style.display = 'none';
+          }}
+        />
+      );
     }
     
     // Default avatar
@@ -91,7 +130,7 @@ const ProfileHeader = ({ user, isOwnProfile, onAvatarUpdate }) => {
             <>
               <div className="avatar-overlay">
                 <div className="avatar-edit-text">
-                  {user?.avatar?.url || currentUser?.avatar?.url ? 'Change' : 'Add'} profile picture
+                  {avatarUrl || user?.avatar?.url || currentUser?.avatar?.url ? 'Change' : 'Add'} profile picture
                 </div>
               </div>
               {isUploading && (

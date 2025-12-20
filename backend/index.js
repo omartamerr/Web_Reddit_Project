@@ -1,59 +1,45 @@
+// Main server entry point
 const express = require('express');
 const dotenv = require('dotenv').config();
 const cors = require('cors');
-const path = require('path');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const connectDB = require('./config/db');
 
 const port = process.env.PORT || 5000;
 
+// Connect to MongoDB database
 connectDB();
 
+// Initialize Express app
 const app = express();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cors());
+// Middleware setup
+app.use(express.json()); // Parse JSON request bodies
+app.use(express.urlencoded({ extended: false })); // Parse URL-encoded request bodies
+app.use(cors()); // Enable CORS for frontend requests
 
-// Swagger API Documentation
+// Swagger API documentation endpoint
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'Reddit Clone API Documentation',
 }));
 
-// Static file serving removed - all user uploads now use Cloudinary
+// API Routes
+app.use('/api/users', require('./routes/authRoutes')); // User authentication and profile management
+app.use('/api/communities', require('./routes/communityRoutes')); // Community CRUD operations
+app.use('/api/posts', require('./routes/postRoutes')); // Post CRUD and voting
+app.use('/api/drafts', require('./routes/draftRoutes')); // Draft post management
+app.use('/api/comments', require('./routes/commentRoutes')); // Comment CRUD and voting
+app.use('/api/uploads', require('./routes/uploadRoutes')); // Image uploads to Cloudinary
+app.use('/api/messages', require('./routes/messageRoutes')); // Private messaging
+app.use('/api/notifications', require('./routes/notificationRoutes')); // User notifications
+app.use('/api/ai', require('./routes/aiRoutes')); // AI-powered features (summarization)
 
-// --- ROUTES ---
-// This tells the server to use your authRoutes for any URL starting with /api/users
-app.use('/api/users', require('./routes/authRoutes'));
-
-// Communities routes
-app.use('/api/communities', require('./routes/communityRoutes'));
-
-// Posts routes
-app.use('/api/posts', require('./routes/postRoutes'));
-
-// Drafts routes
-app.use('/api/drafts', require('./routes/draftRoutes'));
-
-// Comments routes
-app.use('/api/comments', require('./routes/commentRoutes'));
-
-// Upload routes (Cloudinary)
-app.use('/api/uploads', require('./routes/uploadRoutes'));
-
-// Messages routes
-app.use('/api/messages', require('./routes/messageRoutes'));
-
-// Notifications routes
-app.use('/api/notifications', require('./routes/notificationRoutes'));
-
-// AI routes
-app.use('/api/ai', require('./routes/aiRoutes'));
-
+// Health check endpoint
 app.get('/', (req, res) => {
     res.send('API is running...');
 });
 
+// Start server
 app.listen(port, () => console.log(`Server started on port ${port}`));

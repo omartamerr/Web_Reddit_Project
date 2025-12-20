@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { commentsAPI } from '../../services/api';
 import CommentInput from './CommentInput';
+import LoginPromptModal from '../modals/LoginPromptModal';
 import UpVoteIcon from '../../assets/images/icons/Up-Vote.png';
 import DownVoteIcon from '../../assets/images/icons/Down-Vote.png';
 import ReplyIcon from '../../assets/images/icons/Comment.svg';
@@ -11,6 +13,7 @@ import './Comment.css';
 
 const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
   const { user } = useAuth();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [upvoted, setUpvoted] = useState(comment?.userUpvoted || false);
@@ -57,7 +60,11 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
 
   const handleUpvote = async (e) => {
     e.stopPropagation();
-    if (!user || !comment._id) return;
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
+    if (!comment._id) return;
 
     try {
       const response = await commentsAPI.upvote(comment._id);
@@ -68,12 +75,19 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
       // Don't call onCommentAdded for voting - only for adding/deleting comments
     } catch (error) {
       console.error('Error upvoting comment:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
   const handleDownvote = async (e) => {
     e.stopPropagation();
-    if (!user || !comment._id) return;
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
+    if (!comment._id) return;
 
     try {
       const response = await commentsAPI.downvote(comment._id);
@@ -84,6 +98,9 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
       // Don't call onCommentAdded for voting - only for adding/deleting comments
     } catch (error) {
       console.error('Error downvoting comment:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
@@ -121,6 +138,14 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
   const authorUsername = typeof comment.author === 'object' 
     ? comment.author?.username || 'Unknown'
     : 'Unknown';
+  
+  const authorAvatar = typeof comment.author === 'object' 
+    ? comment.author?.avatar?.url || null
+    : null;
+  
+  const authorId = typeof comment.author === 'object' 
+    ? (comment.author?._id || comment.author?._id?.toString() || null)
+    : null;
 
   const timeAgo = formatTimeAgo(comment.createdAt);
 
@@ -131,13 +156,31 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
         <div className="comment-header">
           <div className="comment-author-info">
             <div className="comment-avatar">
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
-                <circle cx="16" cy="12" r="4" fill="#8B4513"/>
-                <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
-              </svg>
+              {authorAvatar ? (
+                <img 
+                  src={authorAvatar} 
+                  alt={authorUsername} 
+                  className="comment-avatar-img"
+                />
+              ) : (
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
+                  <circle cx="16" cy="12" r="4" fill="#8B4513"/>
+                  <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                </svg>
+              )}
             </div>
-            <span className="comment-author">u/{authorUsername}</span>
+            {authorUsername && authorUsername !== 'Unknown' ? (
+              <Link 
+                to={`/u/${authorUsername}`} 
+                className="comment-author"
+                onClick={(e) => e.stopPropagation()}
+              >
+                u/{authorUsername}
+              </Link>
+            ) : (
+              <span className="comment-author">u/{authorUsername}</span>
+            )}
             <span className="comment-time">{timeAgo}</span>
           </div>
         </div>
@@ -216,6 +259,11 @@ const Comment = ({ comment, postId, onCommentAdded, depth = 0 }) => {
           ))}
         </div>
       )}
+      <LoginPromptModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="You need to be logged in to vote on comments."
+      />
     </div>
   );
 };

@@ -9,9 +9,11 @@ import ShareIcon from '../../assets/images/icons/Share.png';
 import ThreeDotsIcon from '../../assets/images/icons/three-dots.svg';
 import ReactButton from '../common/ReactButton';
 import { postsAPI, communitiesAPI } from '../../services/api';
+import LoginPromptModal from '../modals/LoginPromptModal';
 
 const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
   const { user } = useAuth();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [upvoted, setUpvoted] = useState(post?.userUpvoted || false);
   const [downvoted, setDownvoted] = useState(post?.userDownvoted || false);
@@ -21,6 +23,7 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
   const [isJoining, setIsJoining] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
   
   const {
     _id,
@@ -111,6 +114,10 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
 
   const handleUpvote = async (e) => {
     e.stopPropagation();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!_id) {
       // If no ID, just toggle local state (for dummy data)
       if (upvoted) {
@@ -134,11 +141,18 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error('Error upvoting:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
   const handleDownvote = async (e) => {
     e.stopPropagation();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!_id) {
       // If no ID, just toggle local state (for dummy data)
       if (downvoted) {
@@ -162,6 +176,9 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error('Error downvoting:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
@@ -177,6 +194,10 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
 
   const handleCommentClick = (e) => {
     e.stopPropagation();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (_id) {
       window.location.href = `/post/${_id}`;
     }
@@ -232,41 +253,65 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
     e.stopPropagation();
   };
 
-  // Check if user is joined to this community
+  // Check if user is joined to this community and if user is creator
   useEffect(() => {
     if (user && subreddit) {
       const checkJoined = async () => {
         try {
           const response = await communitiesAPI.getByName(subreddit);
-          if (response.data && response.data.members) {
-            // Handle both string IDs and object IDs
-            const memberIds = response.data.members.map(m => {
-              if (typeof m === 'string') return m;
-              return m.toString ? m.toString() : m._id?.toString();
-            });
-            setIsJoined(memberIds.includes(user._id));
+          if (response.data) {
+            // Check if user is creator
+            if (response.data.creator) {
+              const creatorId = typeof response.data.creator === 'object' 
+                ? response.data.creator._id?.toString() 
+                : response.data.creator.toString();
+              setIsCreator(creatorId === user._id.toString());
+            } else {
+              setIsCreator(false);
+            }
+            
+            // Check if user is joined
+            if (response.data.members) {
+              // Handle both string IDs and object IDs
+              const memberIds = response.data.members.map(m => {
+                if (typeof m === 'string') return m;
+                return m.toString ? m.toString() : m._id?.toString();
+              });
+              setIsJoined(memberIds.includes(user._id));
+            } else {
+              setIsJoined(false);
+            }
           } else {
             setIsJoined(false);
+            setIsCreator(false);
           }
         } catch (err) {
           console.error('Error checking join status:', err);
           setIsJoined(false);
+          setIsCreator(false);
         }
       };
       checkJoined();
     } else {
       setIsJoined(false);
+      setIsCreator(false);
     }
   }, [user, subreddit]);
 
   const handleJoin = async (e) => {
     e.stopPropagation();
     if (!user) {
-      window.location.href = '/login';
+      setShowLoginModal(true);
       return;
     }
 
     if (!subreddit) return;
+
+    // Check if user is creator
+    if (isCreator) {
+      alert("Can't unjoin a community you created but you can always delete it");
+      return;
+    }
 
     try {
       setIsJoining(true);
@@ -329,7 +374,7 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
             )}
           </div>
           <div className="post-header-right">
-            {user && !hideJoinButton && (
+            {user && !hideJoinButton && !isCreator && (
               <button 
                 className={`join-button ${isJoined ? 'joined' : ''}`} 
                 onClick={handleJoin}
@@ -419,6 +464,11 @@ const PostCard = ({ post, onUpdate, hideJoinButton = false }) => {
           </button>
         </div>
       </div>
+      <LoginPromptModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="You need to be logged in to interact with posts and communities."
+      />
     </article>
   );
 };

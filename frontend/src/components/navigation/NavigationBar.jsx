@@ -38,6 +38,20 @@ const NavigationBar = () => {
   const userMatch = location.pathname.match(/^\/u\/([^/]+)/);
   const currentUser = userMatch ? userMatch[1] : null;
 
+  // Reset filter states and clear search when URL changes (user navigated to new page)
+  // This ensures the filter tag shows correctly when navigating to a new community/user
+  useEffect(() => {
+    // Clear search query first to prevent the typing effect from interfering
+    setSearchQuery('');
+    // Reset filter removal flags to show the filter tag for the new page
+    if (currentCommunity) {
+      setShouldRemoveCommunityFilter(false);
+    }
+    if (currentUser) {
+      setShouldRemoveUserFilter(false);
+    }
+  }, [location.pathname]);
+
   // Remove community/user filter when user starts typing
   useEffect(() => {
     if (searchQuery && searchQuery.trim() !== '') {
@@ -51,6 +65,7 @@ const NavigationBar = () => {
   }, [searchQuery, currentCommunity, currentUser, shouldRemoveCommunityFilter, shouldRemoveUserFilter]);
 
   const handleSearchFocus = () => {
+    // Open dropdown when search input is focused
     setIsSearchOpen(true);
   };
 
@@ -70,19 +85,32 @@ const NavigationBar = () => {
   };
 
   const handleSearchBlur = (e) => {
-    // Don't close if clicking on dropdown
-    if (!e.relatedTarget || !e.relatedTarget.closest('.search-dropdown')) {
-      // Delay closing to allow click events on dropdown items
-        setTimeout(() => {
-          if (!document.activeElement?.closest('.search-dropdown')) {
-            setIsSearchOpen(false);
-            if (!searchQuery) {
-              setShouldRemoveCommunityFilter(false);
-              setShouldRemoveUserFilter(false);
-            }
-          }
-        }, 200);
+    // Don't close if clicking on dropdown or search container
+    const relatedTarget = e.relatedTarget;
+    if (relatedTarget && (
+      relatedTarget.closest('.search-dropdown') || 
+      relatedTarget.closest('.search-container') ||
+      relatedTarget.closest('.search-bar')
+    )) {
+      return; // Keep dropdown open
     }
+    
+    // Delay closing to allow click events on dropdown items
+    setTimeout(() => {
+      // Check if focus moved to dropdown or search container
+      const activeElement = document.activeElement;
+      if (!activeElement || (
+        !activeElement.closest('.search-dropdown') && 
+        !activeElement.closest('.search-container') &&
+        !activeElement.closest('.search-bar')
+      )) {
+        setIsSearchOpen(false);
+        if (!searchQuery) {
+          setShouldRemoveCommunityFilter(false);
+          setShouldRemoveUserFilter(false);
+        }
+      }
+    }, 150);
   };
 
   const handleCommunityFilterRemove = (shouldNavigate = true) => {
@@ -244,6 +272,7 @@ const NavigationBar = () => {
             currentUser={shouldRemoveUserFilter ? null : currentUser}
             onCommunityFilterRemove={handleCommunityFilterRemove}
             onUserFilterRemove={handleUserFilterRemove}
+            onSearchClear={() => setSearchQuery('')}
           />
         </div>
 

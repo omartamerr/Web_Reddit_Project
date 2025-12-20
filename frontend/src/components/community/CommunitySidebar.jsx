@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import CommunitySettingsModal from '../modals/CommunitySettingsModal';
 import './CommunitySidebar.css';
 
 const CommunitySidebar = ({ community, onUpdate }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   
   const isCreator = user && community && community.creator && 
@@ -75,18 +77,35 @@ const CommunitySidebar = ({ community, onUpdate }) => {
 
         <div className="creator-section">
           <div className="section-label">CREATOR</div>
-          <div className="creator-info">
-            <div className="creator-avatar">
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
-                <circle cx="16" cy="12" r="4" fill="#8B4513"/>
-                <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
-              </svg>
+          {community.creator && (
+            <div 
+              className="creator-info clickable"
+              onClick={() => {
+                if (community.creator?.username) {
+                  navigate(`/u/${community.creator.username}`);
+                }
+              }}
+            >
+              <div className="creator-avatar">
+                {community.creator.avatar?.url ? (
+                  <img 
+                    src={community.creator.avatar.url} 
+                    alt={community.creator.username || 'Creator'} 
+                    className="creator-avatar-img"
+                  />
+                ) : (
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
+                    <circle cx="16" cy="12" r="4" fill="#8B4513"/>
+                    <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                  </svg>
+                )}
+              </div>
+              <div className="creator-details">
+                <div className="creator-username">u/{community.creator.username || 'Unknown'}</div>
+              </div>
             </div>
-            <div className="creator-details">
-              <div className="creator-username">u/{community.creator?.username || 'Unknown'}</div>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </aside>

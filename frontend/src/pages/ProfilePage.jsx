@@ -75,21 +75,34 @@ const ProfilePage = () => {
     }
   };
 
-  // Update profileUser when user data changes (for bio/gender updates)
+  // Update profileUser when user data changes (for bio/gender/avatar/banner updates)
   // This doesn't reset content arrays, only updates the profile display
   // IMPORTANT: Only update if viewing own profile AND username matches
   useEffect(() => {
     if (isOwnProfile && user && profileUser && username === user.username && profileUser._id === user._id) {
-      setProfileUser(prev => ({
-        ...prev,
-        username: user.username,
-        bio: user.bio,
-        gender: user.gender,
-        avatar: user.avatar,
-        banner: user.banner,
-      }));
+      // Check if banner actually changed by comparing URLs
+      const currentBannerUrl = profileUser?.banner?.url || null;
+      const newBannerUrl = user?.banner?.url || null;
+      const bannerChanged = currentBannerUrl !== newBannerUrl;
+      
+      // Check if avatar actually changed
+      const currentAvatarUrl = profileUser?.avatar?.url || null;
+      const newAvatarUrl = user?.avatar?.url || null;
+      const avatarChanged = currentAvatarUrl !== newAvatarUrl;
+      
+      // Only update if something actually changed
+      if (bannerChanged || avatarChanged || profileUser.bio !== user.bio || profileUser.gender !== user.gender) {
+        setProfileUser(prev => ({
+          ...prev,
+          username: user.username,
+          bio: user.bio,
+          gender: user.gender,
+          avatar: user.avatar,
+          banner: user.banner,
+        }));
+      }
     }
-  }, [user?.username, user?.bio, user?.gender, user?.avatar, user?.banner, isOwnProfile, username, user?._id, profileUser?._id]);
+  }, [user?.username, user?.bio, user?.gender, user?.avatar?.url, user?.banner?.url, isOwnProfile, username, user?._id, profileUser?._id, profileUser?.banner?.url, profileUser?.avatar?.url]);
 
   const fetchUserPosts = async () => {
     try {
@@ -293,13 +306,14 @@ const ProfilePage = () => {
             isOwnProfile={isOwnProfile}
             onAvatarUpdate={(avatarData) => {
               if (avatarData && profileUser) {
-                setProfileUser({
-                  ...profileUser,
+                // Update profileUser state immediately
+                setProfileUser(prev => ({
+                  ...prev,
                   avatar: {
                     url: avatarData.url,
                     publicId: avatarData.publicId
                   }
-                });
+                }));
               }
             }}
           />
@@ -313,13 +327,14 @@ const ProfilePage = () => {
           isOwnProfile={isOwnProfile}
           onBannerUpdate={(bannerData) => {
             if (bannerData && profileUser) {
-              setProfileUser({
-                ...profileUser,
+              // Update profileUser state immediately using functional update
+              setProfileUser(prev => ({
+                ...prev,
                 banner: {
                   url: bannerData.url,
                   publicId: bannerData.publicId
                 }
-              });
+              }));
             }
           }}
         />

@@ -1,6 +1,7 @@
+// API service - centralized axios configuration and API endpoints
 import axios from 'axios';
 
-// Create axios instance with base URL
+// Create axios instance with base URL from environment or default to localhost
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   headers: {
@@ -8,14 +9,15 @@ const API = axios.create({
   },
 });
 
-// Add token to requests if user is logged in
+// Request interceptor - automatically adds JWT token to all requests
 API.interceptors.request.use(
   (config) => {
+    // Get user token from localStorage and add to Authorization header
     const user = JSON.parse(localStorage.getItem('user') || 'null');
     if (user && user.token) {
       config.headers.Authorization = `Bearer ${user.token}`;
     }
-    // Don't set Content-Type for FormData (let browser set it with boundary)
+    // Remove Content-Type header for FormData (browser sets it automatically with boundary)
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
     }

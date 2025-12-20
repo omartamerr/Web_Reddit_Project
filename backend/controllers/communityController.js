@@ -92,7 +92,7 @@ const createCommunity = async (req, res) => {
 
     // 5. Populate creator for response
     const populatedCommunity = await Community.findById(community._id)
-      .populate('creator', 'username');
+      .populate('creator', 'username avatar');
 
     console.log('Community created successfully:', {
       _id: populatedCommunity._id,
@@ -121,7 +121,7 @@ const getCommunities = async (req, res) => {
     // Always include members for sorting purposes
     let communities;
     communities = await Community.find()
-      .populate('creator', 'username')
+      .populate('creator', 'username avatar')
       .lean(); // Use lean() for better performance with sorting
 
     // Convert to array if needed
@@ -196,7 +196,7 @@ const getCommunities = async (req, res) => {
 const getCommunity = async (req, res) => {
   try {
     const community = await Community.findOne({ name: req.params.name })
-      .populate('creator', 'username');
+      .populate('creator', 'username avatar');
     
     if (!community) {
       return res.status(404).json({ message: 'Community not found' });
@@ -381,7 +381,7 @@ const updateCommunity = async (req, res) => {
 
     // Populate creator for response
     const updatedCommunity = await Community.findById(community._id)
-      .populate('creator', 'username');
+      .populate('creator', 'username avatar');
 
     res.status(200).json(updatedCommunity);
   } catch (error) {

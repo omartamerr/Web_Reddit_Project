@@ -1,3 +1,4 @@
+// Search dropdown component - displays search results for communities and users
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { communitiesAPI, authAPI } from '../../services/api';
@@ -10,76 +11,115 @@ const SearchDropdown = ({
   currentCommunity,
   currentUser,
   onCommunityFilterRemove,
-  onUserFilterRemove
+  onUserFilterRemove,
+  onSearchClear
 }) => {
   const [communities, setCommunities] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
   const dropdownRef = useRef(null);
+  const communityTimeoutRef = useRef(null);
+  const userTimeoutRef = useRef(null);
   const navigate = useNavigate();
 
+  // Show recommendations when dropdown opens with empty search
   useEffect(() => {
     if (isOpen) {
-      // Show recommendations if search is empty
       setShowRecommendations(!searchQuery || searchQuery.trim() === '');
-      
-      // Fetch communities for recommendations or filtering
-      if (!searchQuery || searchQuery.trim() === '') {
-        fetchAllData();
-      }
+    }
+  }, [isOpen, searchQuery]);
+
+  // Fetch communities for recommendations (only when dropdown opens with empty query)
+  useEffect(() => {
+    if (isOpen && (!searchQuery || searchQuery.trim() === '')) {
+      const fetchCommunities = async () => {
+        try {
+          setLoading(true);
+          const response = await communitiesAPI.getAll();
+          setCommunities(response.data || []);
+        } catch (error) {
+          console.error('Error fetching communities:', error);
+          setCommunities([]);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchCommunities();
     }
   }, [isOpen]);
 
-  // Fetch communities when search query changes (for filtering)
+  // Debounced search for communities when query changes
   useEffect(() => {
-    if (isOpen && searchQuery && searchQuery.trim() !== '') {
-      fetchAllData();
+    // Clear previous timeout
+    if (communityTimeoutRef.current) {
+      clearTimeout(communityTimeoutRef.current);
     }
-  }, [searchQuery, isOpen]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        // Don't close if clicking on search input or search bar
-        if (!event.target.closest('.search-bar') && !event.target.closest('.search-container')) {
-          onClose();
-        }
+    if (!isOpen || !searchQuery || searchQuery.trim() === '') {
+      if (searchQuery === '') {
+        // If query is cleared, keep communities for recommendations
+        return;
       }
-    };
-
-    if (isOpen) {
-      // Use setTimeout to allow click events to register first
-      setTimeout(() => {
-        document.addEventListener('mousedown', handleClickOutside);
-      }, 100);
+      setCommunities([]);
+      return;
     }
+
+    // Debounce community search to prevent lag
+    communityTimeoutRef.current = setTimeout(async () => {
+      try {
+        setLoading(true);
+        const response = await communitiesAPI.getAll();
+        setCommunities(response.data || []);
+      } catch (error) {
+        console.error('Error fetching communities:', error);
+        setCommunities([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300); // 300ms debounce
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      if (communityTimeoutRef.current) {
+        clearTimeout(communityTimeoutRef.current);
+      }
     };
-  }, [isOpen, onClose]);
+  }, [searchQuery, isOpen]);
 
-  const fetchAllData = async () => {
-    try {
-      setLoading(true);
-      const [communitiesResponse, usersResponse] = await Promise.all([
-        communitiesAPI.getAll(),
-        searchQuery && searchQuery.trim() !== '' ? authAPI.searchUsers(searchQuery) : Promise.resolve({ data: [] })
-      ]);
-      setCommunities(communitiesResponse.data || []);
-      setUsers(usersResponse.data || []);
-    } catch (error) {
-      console.error('Error fetching data for search:', error);
-      setCommunities([]);
-      setUsers([]);
-    } finally {
-      setLoading(false);
+  // Debounced search for users when query changes
+  useEffect(() => {
+    // Clear previous timeout
+    if (userTimeoutRef.current) {
+      clearTimeout(userTimeoutRef.current);
     }
-  };
 
-  // Filter communities and users based on search query
+    if (!isOpen || !searchQuery || searchQuery.trim() === '') {
+      setUsers([]);
+      return;
+    }
+
+    // Debounce user search to prevent lag
+    userTimeoutRef.current = setTimeout(async () => {
+      try {
+        setLoading(true);
+        const response = await authAPI.searchUsers(searchQuery);
+        setUsers(response.data || []);
+      } catch (error) {
+        console.error('Error searching users:', error);
+        setUsers([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300); // 300ms debounce
+
+    return () => {
+      if (userTimeoutRef.current) {
+        clearTimeout(userTimeoutRef.current);
+      }
+    };
+  }, [searchQuery, isOpen]);
+
+  // Filter communities based on search query
   const filteredCommunities = React.useMemo(() => {
     if (!searchQuery || searchQuery.trim() === '') {
       return showRecommendations ? communities.slice(0, 5) : [];
@@ -90,30 +130,15 @@ const SearchDropdown = ({
     ).slice(0, 10);
   }, [searchQuery, communities, showRecommendations]);
 
-  // Fetch users when search query changes
-  useEffect(() => {
-    const fetchUsers = async () => {
-      if (searchQuery && searchQuery.trim() !== '') {
-        try {
-          const response = await authAPI.searchUsers(searchQuery);
-          setUsers(response.data || []);
-        } catch (error) {
-          console.error('Error searching users:', error);
-          setUsers([]);
-        }
-      } else {
-        setUsers([]);
-      }
-    };
-
-    if (isOpen) {
-      fetchUsers();
-    }
-  }, [searchQuery, isOpen]);
-
   const handleCommunityClick = (e, communityName) => {
     e.preventDefault();
     e.stopPropagation();
+    // Clear search query immediately
+    if (onSearchClear) {
+      onSearchClear();
+    }
+    // Close dropdown
+    onClose();
     // Remove current community/user filter state (without navigating)
     if (currentCommunity && onCommunityFilterRemove) {
       onCommunityFilterRemove(false);
@@ -123,22 +148,27 @@ const SearchDropdown = ({
     }
     // Navigate to new community
     navigate(`/r/${communityName}`);
-    onClose();
   };
 
   const handleUserClick = (e, username) => {
     e.preventDefault();
     e.stopPropagation();
+    // Clear search query immediately to prevent it from persisting
+    if (onSearchClear) {
+      onSearchClear();
+    }
+    // Close dropdown
+    onClose();
     // Remove current community/user filter state (without navigating)
+    // This ensures the filter is reset before navigation
     if (currentCommunity && onCommunityFilterRemove) {
       onCommunityFilterRemove(false);
     }
     if (currentUser && onUserFilterRemove) {
       onUserFilterRemove(false);
     }
-    // Navigate to user profile
+    // Navigate to user profile - NavigationBar will handle showing new filter tag
     navigate(`/u/${username}`);
-    onClose();
   };
 
   if (!isOpen) return null;
@@ -201,12 +231,12 @@ const SearchDropdown = ({
           )}
 
           {users.length > 0 && (
-            <div className="search-section">
+            <div className="search-section search-section-people">
               <div className="search-section-title">PEOPLE</div>
               {users.map((user) => (
                 <div
                   key={user._id || user.username}
-                  className="search-result-item"
+                  className="search-result-item search-result-user"
                   onClick={(e) => handleUserClick(e, user.username)}
                   onMouseDown={(e) => e.preventDefault()}
                 >

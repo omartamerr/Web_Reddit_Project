@@ -65,7 +65,7 @@ const createComment = async (req, res) => {
 
     // Populate and return
     const populatedComment = await Comment.findById(comment._id)
-      .populate('author', 'username')
+      .populate('author', 'username avatar')
       .populate('parentComment', 'author')
       .populate('post', 'author');
 
@@ -121,7 +121,7 @@ const getComments = async (req, res) => {
     }
 
     const comments = await Comment.find(query)
-      .populate('author', 'username')
+      .populate('author', 'username avatar')
       .populate({
         path: 'post',
         select: 'title',
@@ -145,6 +145,8 @@ const getComments = async (req, res) => {
         _id: commentObj._id,
         content: commentObj.content,
         author: commentObj.author?.username || 'Unknown',
+        authorId: commentObj.author?._id || commentObj.author || null,
+        authorAvatar: commentObj.author?.avatar?.url || null,
         timeAgo: getTimeAgo(comment.createdAt),
         postTitle: commentObj.post?.title || null,
         postId: commentObj.post?._id ? commentObj.post._id.toString() : null,

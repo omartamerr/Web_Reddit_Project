@@ -5,6 +5,7 @@ import PostCard from '../components/posts/PostCard';
 import CommunityHeader from '../components/community/CommunityHeader';
 import CommunitySidebar from '../components/community/CommunitySidebar';
 import CommunityHighlights from '../components/community/CommunityHighlights';
+import LoginPromptModal from '../components/modals/LoginPromptModal';
 import { communitiesAPI, postsAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import './CommunityPage.css';
@@ -18,7 +19,9 @@ const CommunityPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isJoined, setIsJoined] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [hasRequested, setHasRequested] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
 
   useEffect(() => {
     fetchCommunity();
@@ -36,6 +39,15 @@ const CommunityPage = () => {
           fullData: response.data
         });
         setCommunity(response.data);
+        // Check if user is creator
+        if (user && response.data.creator) {
+          const creatorId = typeof response.data.creator === 'object' 
+            ? response.data.creator._id?.toString() 
+            : response.data.creator.toString();
+          setIsCreator(creatorId === user._id.toString());
+        } else {
+          setIsCreator(false);
+        }
         // Check if user is joined
         if (user && response.data.members) {
           const userId = user._id.toString();
@@ -134,7 +146,13 @@ const CommunityPage = () => {
 
   const handleJoin = async () => {
     if (!user) {
-      window.location.href = '/login';
+      setShowLoginModal(true);
+      return;
+    }
+
+    // Check if user is creator
+    if (isCreator) {
+      alert("Can't unjoin a community you created but you can always delete it");
       return;
     }
 
@@ -183,9 +201,7 @@ const CommunityPage = () => {
     const approvedId = typeof id === 'object' ? id._id?.toString() : id.toString();
     return approvedId === user._id.toString();
   });
-  const isCreator = user && community && community.creator && (
-    (typeof community.creator === 'object' ? community.creator._id?.toString() : community.creator.toString()) === user._id.toString()
-  );
+  // isCreator is already declared as state above, so we use that
   const canPost = user && (!isRestricted || isCreator || isApproved);
 
   return (
@@ -245,6 +261,11 @@ const CommunityPage = () => {
           />
         </div>
       </div>
+      <LoginPromptModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="You need to be logged in to join communities."
+      />
     </MainLayout>
   );
 };

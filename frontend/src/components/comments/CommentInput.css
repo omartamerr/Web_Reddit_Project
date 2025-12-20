@@ -226,3 +226,41 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.comment-input-login-prompt {
+  padding: 24px;
+  text-align: center;
+  background-color: var(--reddit-light-gray);
+}
+
+.comment-input-login-prompt p {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: var(--reddit-text-secondary);
+  font-family: 'Reddit Sans', sans-serif;
+}
+
+.comment-login-button {
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Reddit Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border: none;
+  background-color: var(--reddit-orange);
+  color: white;
+}
+
+.comment-login-button:hover {
+  background-color: var(--reddit-orange-dark);
+}
+
+.dark-mode .comment-input-login-prompt {
+  background-color: var(--reddit-dark-gray);
+}
+
+.dark-mode .comment-input-login-prompt p {
+  color: var(--reddit-dark-text-secondary);
+}

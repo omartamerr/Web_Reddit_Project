@@ -10,10 +10,12 @@ import ThreeDotsIcon from '../../assets/images/icons/three-dots.svg';
 import GeminiLogo from '../../assets/images/logos/Gemini-Logo.svg';
 import ReactButton from '../common/ReactButton';
 import SummaryModal from '../modals/SummaryModal';
+import LoginPromptModal from '../modals/LoginPromptModal';
 import './PostDetail.css';
 
 const PostDetail = ({ post, onUpdate }) => {
   const { user } = useAuth();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const navigate = useNavigate();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [upvoted, setUpvoted] = useState(post?.userUpvoted || false);
@@ -100,6 +102,10 @@ const PostDetail = ({ post, onUpdate }) => {
 
   const handleUpvote = async (e) => {
     e.stopPropagation();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!_id) return;
 
     try {
@@ -111,11 +117,18 @@ const PostDetail = ({ post, onUpdate }) => {
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error('Error upvoting:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
   const handleDownvote = async (e) => {
     e.stopPropagation();
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!_id) return;
 
     try {
@@ -127,6 +140,9 @@ const PostDetail = ({ post, onUpdate }) => {
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error('Error downvoting:', error);
+      if (error.response?.status === 401) {
+        setShowLoginModal(true);
+      }
     }
   };
 
@@ -156,6 +172,10 @@ const PostDetail = ({ post, onUpdate }) => {
   };
 
   const handleSummarize = async () => {
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
     if (!title || !content) {
       setSummaryError('Post title and content are required for summarization');
       setIsSummaryModalOpen(true);
@@ -172,10 +192,15 @@ const PostDetail = ({ post, onUpdate }) => {
       setSummary(response.data.summary);
     } catch (error) {
       console.error('Error summarizing post:', error);
-      setSummaryError(
-        error.response?.data?.message || 
-        'Failed to generate summary. Please try again later.'
-      );
+      if (error.response?.status === 401) {
+        setIsSummaryModalOpen(false);
+        setShowLoginModal(true);
+      } else {
+        setSummaryError(
+          error.response?.data?.message || 
+          'Failed to generate summary. Please try again later.'
+        );
+      }
     } finally {
       setSummaryLoading(false);
     }
@@ -277,6 +302,11 @@ const PostDetail = ({ post, onUpdate }) => {
         </button>
       </div>
     </article>
+    <LoginPromptModal
+      isOpen={showLoginModal}
+      onClose={() => setShowLoginModal(false)}
+      message="You need to be logged in to interact with posts."
+    />
     <SummaryModal
       isOpen={isSummaryModalOpen}
       onClose={() => {

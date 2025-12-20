@@ -4,6 +4,7 @@ import MainLayout from '../components/layout/MainLayout';
 import PostDetail from '../components/posts/PostDetail';
 import CommentInput from '../components/comments/CommentInput';
 import CommentList from '../components/comments/CommentList';
+import LoginPromptModal from '../components/modals/LoginPromptModal';
 import '../components/comments/CommentPlaceholder.css';
 import { postsAPI, communitiesAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,6 +21,8 @@ const PostPage = () => {
   const [error, setError] = useState(null);
   const [isJoined, setIsJoined] = useState(false);
   const [showCommentInput, setShowCommentInput] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
 
   useEffect(() => {
     if (postId) {
@@ -61,6 +64,15 @@ const PostPage = () => {
       const response = await communitiesAPI.getByName(post.subreddit);
       if (response.data) {
         setCommunity(response.data);
+        // Check if user is creator
+        if (user && response.data.creator) {
+          const creatorId = typeof response.data.creator === 'object' 
+            ? response.data.creator._id?.toString() 
+            : response.data.creator.toString();
+          setIsCreator(creatorId === user._id.toString());
+        } else {
+          setIsCreator(false);
+        }
         // Check if user is joined
         if (user && response.data.members) {
           const userId = user._id.toString();
@@ -136,11 +148,17 @@ const PostPage = () => {
 
   const handleJoinCommunity = async () => {
     if (!user) {
-      navigate('/login');
+      setShowLoginModal(true);
       return;
     }
 
     if (!post?.subreddit) return;
+
+    // Check if user is creator
+    if (isCreator) {
+      alert("Can't unjoin a community you created but you can always delete it");
+      return;
+    }
 
     try {
       const response = await communitiesAPI.join(post.subreddit);
@@ -253,7 +271,7 @@ const PostPage = () => {
                         r/{community.name}
                       </Link>
                     </div>
-                    {user && (
+                    {user && !isCreator && (
                       <button 
                         className={`community-join-button ${isJoined ? 'joined' : ''}`}
                         onClick={handleJoinCommunity}
@@ -284,24 +302,46 @@ const PostPage = () => {
 
                 <div className="creator-section">
                   <div className="section-label">CREATOR</div>
-                  <div className="creator-info">
-                    <div className="creator-avatar">
-                      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                        <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
-                        <circle cx="16" cy="12" r="4" fill="#8B4513"/>
-                        <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
-                      </svg>
+                  {community.creator && (
+                    <div 
+                      className="creator-info clickable"
+                      onClick={() => {
+                        if (community.creator?.username) {
+                          navigate(`/u/${community.creator.username}`);
+                        }
+                      }}
+                    >
+                      <div className="creator-avatar">
+                        {community.creator.avatar?.url ? (
+                          <img 
+                            src={community.creator.avatar.url} 
+                            alt={community.creator.username || 'Creator'} 
+                            className="creator-avatar-img"
+                          />
+                        ) : (
+                          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <circle cx="16" cy="16" r="16" fill="#FFB8C0"/>
+                            <circle cx="16" cy="12" r="4" fill="#8B4513"/>
+                            <path d="M8 20 Q16 26 24 20" stroke="#8B4513" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                          </svg>
+                        )}
+                      </div>
+                      <div className="creator-details">
+                        <div className="creator-username">u/{community.creator.username || 'Unknown'}</div>
+                      </div>
                     </div>
-                    <div className="creator-details">
-                      <div className="creator-username">u/{community.creator?.username || 'Unknown'}</div>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </aside>
           )}
         </div>
       </div>
+      <LoginPromptModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="You need to be logged in to join communities."
+      />
     </MainLayout>
   );
 };

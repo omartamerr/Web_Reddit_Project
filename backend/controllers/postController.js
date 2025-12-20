@@ -127,7 +127,7 @@ const getPost = async (req, res) => {
       .populate({
         path: 'comments',
         populate: [
-          { path: 'author', select: 'username' },
+          { path: 'author', select: 'username avatar' },
           { path: 'parentComment', select: 'author' }
         ]
       });

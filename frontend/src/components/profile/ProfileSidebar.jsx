@@ -1,20 +1,38 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChat } from '../../contexts/ChatContext';
 import { useNavigate } from 'react-router-dom';
 import { uploadUserBanner } from '../../services/uploadAPI';
 import { authAPI } from '../../services/api';
 import ProfileSettingsModal from '../modals/ProfileSettingsModal';
+import LoginPromptModal from '../modals/LoginPromptModal';
 import './ProfileSidebar.css';
 
 const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
   const { user: currentUser, updateUser, logout } = useAuth();
   const { openChat } = useChat();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const navigate = useNavigate();
   const [isUploading, setIsUploading] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  // Track uploaded banner URL separately from props
+  const [uploadedBannerUrl, setUploadedBannerUrl] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Compute banner URL: prioritize uploaded banner, then props/context
+  // This ensures we always have the latest value without state sync issues
+  const bannerUrl = uploadedBannerUrl || user?.banner?.url || currentUser?.banner?.url || null;
+
+  // Reset uploaded banner when props change (user navigated away and back)
+  useEffect(() => {
+    // If the prop banner URL changes and we have an uploaded banner, check if they match
+    const propBannerUrl = user?.banner?.url || currentUser?.banner?.url || null;
+    if (propBannerUrl && uploadedBannerUrl && propBannerUrl !== uploadedBannerUrl) {
+      // Props changed, clear uploaded banner to use prop value
+      setUploadedBannerUrl(null);
+    }
+  }, [user?.banner?.url, currentUser?.banner?.url, uploadedBannerUrl]);
 
   const handleDeleteAccount = async () => {
     const confirmed = window.confirm(
@@ -76,8 +94,22 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
       setIsUploading(true);
       const result = await uploadUserBanner(file);
       
+      if (!result || !result.url) {
+        throw new Error('Invalid response from server');
+      }
+
+      // Update local state immediately for instant feedback
+      // Add cache-busting parameter only on upload to ensure fresh image load
+      const bannerUrlWithCache = `${result.url}?t=${Date.now()}`;
+      setUploadedBannerUrl(bannerUrlWithCache);
+      
+      // After a short delay, update to clean URL (without cache-busting) for future renders
+      setTimeout(() => {
+        setUploadedBannerUrl(result.url);
+      }, 100);
+      
       // Update user banner in context
-      if (updateUser && result) {
+      if (updateUser && result && currentUser) {
         const updatedUser = {
           ...currentUser,
           banner: {
@@ -89,12 +121,17 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
       }
 
       // Call parent callback if provided
-      if (onBannerUpdate) {
-        onBannerUpdate(result);
+      if (onBannerUpdate && result) {
+        onBannerUpdate({
+          url: result.url,
+          publicId: result.publicId
+        });
       }
     } catch (error) {
       console.error('Error uploading banner:', error);
       alert('Failed to upload banner. Please try again.');
+      // Reset uploaded banner URL on error
+      setUploadedBannerUrl(null);
     } finally {
       setIsUploading(false);
       // Reset file input
@@ -117,9 +154,9 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
     );
   };
 
-  // Get banner URL from user or currentUser
-      const bannerUrl = user?.banner?.url || currentUser?.banner?.url;
-      const displayBio = user?.bio || currentUser?.bio;
+  // Banner URL is computed above, use it directly
+  const displayBannerUrl = bannerUrl;
+  const displayBio = user?.bio || currentUser?.bio;
 
   // Mock stats - in production, these would come from the API
   const stats = {
@@ -139,21 +176,22 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
         <div 
           className={`profile-banner ${isOwnProfile ? 'editable' : ''}`}
           onClick={handleBannerClick}
-          style={bannerUrl ? {
-            backgroundImage: `url(${bannerUrl})`,
+          style={displayBannerUrl ? {
+            backgroundImage: `url("${displayBannerUrl}")`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat'
           } : {}}
+          key={displayBannerUrl || 'no-banner'} // Force re-render when URL changes
         >
-          {!bannerUrl && (
+          {!displayBannerUrl && (
             <div className="profile-banner-placeholder"></div>
           )}
           {isOwnProfile && (
             <>
               <div className="banner-overlay">
                 <div className="banner-edit-text">
-                  {bannerUrl ? 'Change' : 'Add'} banner
+                  {displayBannerUrl ? 'Change' : 'Add'} banner
                 </div>
               </div>
               {isUploading && (
@@ -192,7 +230,13 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
                 <button className="follow-button">Follow</button>
                 <button 
                   className="chat-button"
-                  onClick={() => openChat(user._id, user.username)}
+                  onClick={() => {
+                    if (!currentUser) {
+                      setShowLoginModal(true);
+                      return;
+                    }
+                    openChat(user._id, user.username);
+                  }}
                 >
                   Start Chat
                 </button>
@@ -328,6 +372,11 @@ const ProfileSidebar = ({ user, isOwnProfile, onBannerUpdate }) => {
         onClose={() => setIsSettingsModalOpen(false)}
       />
     )}
+    <LoginPromptModal
+      isOpen={showLoginModal}
+      onClose={() => setShowLoginModal(false)}
+      message="You need to be logged in to start a chat."
+    />
     </>
   );
 };
