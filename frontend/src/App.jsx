@@ -1,14 +1,14 @@
 import { Routes, Route } from 'react-router-dom';
-import CommunityPage from './pages/CommunityPage';
-import CreateCommunityPage from './pages/CreateCommunityPage';
-import CreatePostPage from './pages/CreatePostPage';
-import PostPage from './pages/PostPage';
-import ProfilePage from './pages/ProfilePage';
 import HomePage from './pages/HomePage';
 import PopularPage from './pages/PopularPage';
 import ExplorePage from './pages/ExplorePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import CommunityPage from './pages/CommunityPage';
+import CreateCommunityPage from './pages/CreateCommunityPage';
+import CreatePostPage from './pages/CreatePostPage';
+import PostPage from './pages/PostPage';
+import ProfilePage from './pages/ProfilePage';
 import './App.css';
 
 function App() {

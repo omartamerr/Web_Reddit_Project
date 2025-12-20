@@ -109,8 +109,6 @@ const ProfilePage = () => {
         awards: 0,
         image: typeof post.image === 'string' ? post.image : (post.image?.url || null),
         author: post.author,
-        authorId: post.authorId,
-        authorAvatar: post.authorAvatar,
       }));
       setPosts(formattedPosts);
       setError(null);
@@ -331,3 +329,4 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
+

@@ -215,3 +215,4 @@ const CreateCommunityPage = () => {
 };
 
 export default CreateCommunityPage;
+

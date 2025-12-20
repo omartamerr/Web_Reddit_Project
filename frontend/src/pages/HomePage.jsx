@@ -44,7 +44,6 @@ const HomePage = () => {
           image: imageUrl,
           author: post.author,
           authorId: post.authorId,
-          authorAvatar: post.authorAvatar,
         };
       });
       setPosts(formattedPosts);
