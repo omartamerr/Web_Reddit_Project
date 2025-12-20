@@ -1,15 +1,24 @@
 // API service - centralized axios configuration and API endpoints
 import axios from 'axios';
 
-// Create axios instance with base URL from environment or default to localhost
+// Normalize base URL to prevent double slashes
+// Strip trailing slashes from VITE_API_URL, then append "/api"
+const rawBase = import.meta.env.VITE_API_URL || '';
+const base = rawBase.replace(/\/+$/, ''); // Remove trailing slashes
+const baseURL = base ? `${base}/api` : 'http://localhost:5000/api';
+
+// Create axios instance with normalized base URL
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL 
-    ? `${import.meta.env.VITE_API_URL}/api` 
-    : 'http://localhost:5000/api',
+  baseURL: baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+// Dev-only debug log to verify baseURL
+if (import.meta.env.DEV) {
+  console.log('API baseURL:', API.defaults.baseURL);
+}
 
 // Request interceptor - automatically adds JWT token to all requests
 API.interceptors.request.use(
