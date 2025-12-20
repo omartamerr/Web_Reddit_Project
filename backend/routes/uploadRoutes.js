@@ -43,9 +43,52 @@ const formatCloudinaryResponse = (result) => {
   };
 };
 
-// @desc    Upload post image
-// @route   POST /api/uploads/post-image
-// @access  Private
+/**
+ * @swagger
+ * /uploads/post-image:
+ *   post:
+ *     summary: Upload a post image
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (max 5MB)
+ *     responses:
+ *       200:
+ *         description: Image uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 url:
+ *                   type: string
+ *                 publicId:
+ *                   type: string
+ *                 width:
+ *                   type: integer
+ *                 height:
+ *                   type: integer
+ *                 format:
+ *                   type: string
+ *       400:
+ *         description: No file uploaded or invalid file
+ *       401:
+ *         description: Not authorized
+ *       500:
+ *         description: Upload failed
+ */
 router.post('/post-image', protect, uploadPostImage.single('image'), (req, res) => {
   try {
     if (!req.file) {
@@ -66,9 +109,46 @@ router.post('/post-image', protect, uploadPostImage.single('image'), (req, res) 
   }
 });
 
-// @desc    Upload avatar
-// @route   POST /api/uploads/avatar
-// @access  Private
+/**
+ * @swagger
+ * /uploads/avatar:
+ *   post:
+ *     summary: Upload user avatar
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (max 5MB)
+ *     responses:
+ *       200:
+ *         description: Avatar uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 url:
+ *                   type: string
+ *                 publicId:
+ *                   type: string
+ *       400:
+ *         description: No file uploaded or invalid file
+ *       401:
+ *         description: Not authorized
+ *       500:
+ *         description: Upload failed
+ */
 router.post('/avatar', protect, uploadAvatar.single('image'), async (req, res) => {
   try {
     if (!req.file) {
@@ -111,10 +191,46 @@ router.post('/avatar', protect, uploadAvatar.single('image'), async (req, res) =
   }
 });
 
-// @desc    Upload community icon
-// @route   POST /api/uploads/community-icon
-// @access  Private
-// TODO: Add role check for moderator/admin when roles are implemented
+/**
+ * @swagger
+ * /uploads/community-icon:
+ *   post:
+ *     summary: Upload community icon
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (max 5MB)
+ *     responses:
+ *       200:
+ *         description: Icon uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 url:
+ *                   type: string
+ *                 publicId:
+ *                   type: string
+ *       400:
+ *         description: No file uploaded or invalid file
+ *       401:
+ *         description: Not authorized
+ *       500:
+ *         description: Upload failed
+ */
 router.post('/community-icon', protect, uploadCommunityIcon.single('image'), (req, res) => {
   try {
     if (!req.file) {
@@ -143,9 +259,46 @@ router.post('/community-icon', protect, uploadCommunityIcon.single('image'), (re
   }
 });
 
-// @desc    Upload user profile banner
-// @route   POST /api/uploads/user-banner
-// @access  Private
+/**
+ * @swagger
+ * /uploads/user-banner:
+ *   post:
+ *     summary: Upload user profile banner
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (max 5MB)
+ *     responses:
+ *       200:
+ *         description: Banner uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 url:
+ *                   type: string
+ *                 publicId:
+ *                   type: string
+ *       400:
+ *         description: No file uploaded or invalid file
+ *       401:
+ *         description: Not authorized
+ *       500:
+ *         description: Upload failed
+ */
 router.post('/user-banner', protect, uploadCommunityBanner.single('image'), async (req, res) => {
   try {
     if (!req.file) {
@@ -189,10 +342,46 @@ router.post('/user-banner', protect, uploadCommunityBanner.single('image'), asyn
   }
 });
 
-// @desc    Upload community banner
-// @route   POST /api/uploads/community-banner
-// @access  Private
-// TODO: Add role check for moderator/admin when roles are implemented
+/**
+ * @swagger
+ * /uploads/community-banner:
+ *   post:
+ *     summary: Upload community banner
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (max 5MB)
+ *     responses:
+ *       200:
+ *         description: Banner uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 url:
+ *                   type: string
+ *                 publicId:
+ *                   type: string
+ *       400:
+ *         description: No file uploaded or invalid file
+ *       401:
+ *         description: Not authorized
+ *       500:
+ *         description: Upload failed
+ */
 router.post('/community-banner', protect, uploadCommunityBanner.single('image'), (req, res) => {
   try {
     if (!req.file) {
