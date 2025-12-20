@@ -21,3 +21,4 @@ router.route('/:id/downvote').put(protect, downvotePost);
 router.route('/:id').delete(protect, deletePost);
 
 module.exports = router;
+

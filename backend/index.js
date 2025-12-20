@@ -22,6 +22,8 @@ app.use('/api/users', require('./routes/authRoutes'));
 
 // Communities routes
 app.use('/api/communities', require('./routes/communityRoutes'));
+
+// Posts routes
 app.use('/api/posts', require('./routes/postRoutes'));
 
 // Drafts routes

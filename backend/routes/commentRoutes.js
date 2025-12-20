@@ -26,3 +26,4 @@ router.route('/:id/upvote').put(protect, upvoteComment);
 router.route('/:id/downvote').put(protect, downvoteComment);
 
 module.exports = router;
+
