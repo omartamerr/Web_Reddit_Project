@@ -17,7 +17,11 @@ const app = express();
 // Middleware setup
 app.use(express.json()); // Parse JSON request bodies
 app.use(express.urlencoded({ extended: false })); // Parse URL-encoded request bodies
-app.use(cors()); // Enable CORS for frontend requests
+// CORS configuration - allow requests from frontend (development and production)
+app.use(cors({
+  origin: process.env.FRONTEND_URL || '*', // Allow frontend URL or all origins in development
+  credentials: true, // Allow cookies/credentials
+}));
 
 // Swagger API documentation endpoint
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
